@@ -1,5 +1,6 @@
 import DatePicker from "@/components/DatePicker";
-import Map from "@/components/Map";
+import GetFlights from "@/components/GetFlights";
+import MapWrapper from "@/components/MapWrapper";
 
 export default function Home() {
   return (
@@ -12,9 +13,9 @@ export default function Home() {
           <DatePicker />
         </div>
         <div className="flex justify-center">
-          <Map />
+          <MapWrapper />
         </div>
-
+        <GetFlights />
       </div>
     </>
   );
