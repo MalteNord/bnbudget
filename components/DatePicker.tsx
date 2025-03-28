@@ -6,7 +6,11 @@ import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { format, parseISO, isValid } from "date-fns";
 
-export default function DatePicker() {
+export default function DatePicker({
+  onDateRangeApply,
+}: {
+  onDateRangeApply?: (range: { from: string; to: string }) => void;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -19,8 +23,8 @@ export default function DatePicker() {
     range?.from && range?.to
       ? `${format(range.from, "PPP")} → ${format(range.to, "PPP")}`
       : range?.from
-      ? `${format(range.from, "PPP")} → ...`
-      : "Pick your dates";
+        ? `${format(range.from, "PPP")} → ...`
+        : "Pick your dates";
 
   // ✅ Update URL when dates change
   useEffect(() => {
@@ -98,11 +102,20 @@ export default function DatePicker() {
           />
           <div className="mt-4 flex justify-between gap-2">
             <button
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                if (range?.from && range?.to) {
+                  onDateRangeApply?.({
+                    from: range.from.toISOString().split("T")[0],
+                    to: range.to.toISOString().split("T")[0],
+                  });
+                  setOpen(false);
+                }
+              }}
               className="flex-1 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
             >
               Done
             </button>
+
             {range?.from && (
               <button
                 onClick={clearDates}
