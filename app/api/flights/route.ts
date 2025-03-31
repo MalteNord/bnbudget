@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   try {
     const token = await getAmadeusAccessToken();
 
-    const url = `https://test.api.amadeus.com/v1/shopping/flight-destinations?origin=${origin}&departureDate=${start}&duration=${duration}`;
+    const url = `https://api.amadeus.com/v1/shopping/flight-destinations?origin=${origin}&departureDate=${start}&duration=${duration}`;
     console.log("Requesting Amadeus API with URL:", url);
     console.log("Using token:", token);
 

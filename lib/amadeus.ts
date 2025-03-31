@@ -2,7 +2,7 @@ const AMADEUS_API_KEY = process.env.AMADEUS_API_KEY;
 const AMADEUS_API_SECRET = process.env.AMADEUS_API_SECRET;
 
 export async function getAmadeusAccessToken(): Promise<string> {
-  const res = await fetch("https://test.api.amadeus.com/v1/security/oauth2/token", {
+  const res = await fetch("https://api.amadeus.com/v1/security/oauth2/token", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",

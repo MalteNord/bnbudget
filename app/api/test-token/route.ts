@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const res = await fetch("https://test.api.amadeus.com/v1/security/oauth2/token", {
+  const res = await fetch("https://api.amadeus.com/v1/security/oauth2/token", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
