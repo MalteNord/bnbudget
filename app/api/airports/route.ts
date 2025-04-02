@@ -1,23 +1,20 @@
-import { getAmadeusAccessToken } from "@/lib/amadeus";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
   const keyword = req.nextUrl.searchParams.get("keyword");
+
   if (!keyword || keyword.length < 2) {
     console.log("Airport endpoint: Missing or too short keyword", { keyword });
     return NextResponse.json({ data: [] });
   }
 
   try {
-    const token = await getAmadeusAccessToken();
-    const url = `https://api.amadeus.com/v1/reference-data/locations?keyword=${keyword}&subType=AIRPORT`;
+    // Fetch airport data from Aviasales API
+    const url = `https://api.travelpayouts.com/v2/airports?keyword=${keyword}&token=${process.env.AVIASALES_API_KEY}`;
 
-    console.log("🔍 Amadeus Request URL:", url);
-    console.log("🔑 Access Token (short):", token.slice(0, 10) + "...");
+    console.log("🔍 Aviasales Airport Request URL:", url);
 
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(url);
 
     if (!res.ok) {
       const errorText = await res.text();
@@ -30,9 +27,9 @@ export async function GET(req: NextRequest) {
     }
 
     const data = await res.json();
-    console.log("✅ Airport fetch success:", data.data?.length ?? 0, "results");
+    console.log("✅ Airport fetch success:", data?.length ?? 0, "results");
 
-    return NextResponse.json({ data: data.data });
+    return NextResponse.json({ data: data });
   } catch (err: any) {
     console.error("🚨 Airport route error:", err.message);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

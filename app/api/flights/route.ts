@@ -1,4 +1,3 @@
-import { getAmadeusAccessToken } from "@/lib/amadeus";
 import { NextRequest, NextResponse } from "next/server";
 
 function calculateDuration(start: string, end: string): number {
@@ -24,26 +23,23 @@ export async function GET(req: NextRequest) {
   const duration = calculateDuration(start, end);
 
   try {
-    const token = await getAmadeusAccessToken();
+    // Aviasales API flight search for round trips
+    const url = `https://api.travelpayouts.com/v2/prices_for_dates?origin=${origin}&start=${start}&end=${end}&duration=${duration}&token=${process.env.AVIASALES_API_KEY}`;
 
-    const url = `https://api.amadeus.com/v1/shopping/flight-destinations?origin=${origin}&departureDate=${start}&duration=${duration}`;
-    console.log("Requesting Amadeus API with URL:", url);
-    console.log("Using token:", token);
+    console.log("Requesting Aviasales Flight API with URL:", url);
 
-    const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(url);
 
     if (!res.ok) {
       const error = await res.text();
-      console.error("Amadeus flight fetch error:", error);
+      console.error("Aviasales flight fetch error:", error);
       return NextResponse.json({ error: "Failed to fetch flights" }, { status: 500 });
     }
 
     const data = await res.json();
-    return NextResponse.json({ data: data.data });
+    return NextResponse.json({ data: data });
   } catch (err: any) {
-    console.error("Amadeus route error:", err.message);
+    console.error("Aviasales flight route error:", err.message);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }
