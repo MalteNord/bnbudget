@@ -1,13 +1,10 @@
-import ClientHome from "@/components/ClientHomeWrapper";
-
+import { Suspense } from "react";
+import ClientHome from "@/components/ClientHome";
 
 export default function Home() {
   return (
-    <>
-      <div className="text-center">
-        <h1 className="font-semibold text-xl">Find your destination</h1>
-      </div>
+    <Suspense fallback={<div>Loading...</div>}>
       <ClientHome />
-    </>
+    </Suspense>
   );
 }

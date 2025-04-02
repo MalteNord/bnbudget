@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { DayPicker, DateRange } from "react-day-picker";
-import "react-day-picker/dist/style.css";
-import { format, parseISO, isValid } from "date-fns";
+import { DayPicker, DateRange, DayPickerProps, useDayPicker } from "react-day-picker";
+import { parseISO, isValid } from "date-fns";
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/20/solid";
+
+
 
 export default function DatePicker({
   onDateRangeApply,
@@ -14,19 +16,8 @@ export default function DatePicker({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [open, setOpen] = useState(false);
   const [range, setRange] = useState<DateRange | undefined>();
 
-  const toggleOpen = () => setOpen((prev) => !prev);
-
-  const formatted =
-    range?.from && range?.to
-      ? `${format(range.from, "PPP")} → ${format(range.to, "PPP")}`
-      : range?.from
-        ? `${format(range.from, "PPP")} → ...`
-        : "Pick your dates";
-
-  // ✅ Update URL when dates change
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
 
@@ -63,7 +54,6 @@ export default function DatePicker({
     }
   }, []);
 
-  // ✅ Clear selected dates
   const clearDates = () => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("start");
@@ -73,59 +63,97 @@ export default function DatePicker({
   };
 
   return (
-    <div className="mb-6 text-center relative">
-      <label className="block mb-2 font-semibold text-gray-700 text-lg">
-        Travel Dates
-      </label>
+    <div className="mb-6 text-center">
+      <label className="block mb-2 font-semibold text-lg">Travel Dates</label>
 
-      <button
-        onClick={toggleOpen}
-        className="px-5 py-2 border border-gray-300 rounded-xl bg-white text-black hover:bg-gray-100 transition-all shadow-sm"
-      >
-        {formatted}
-      </button>
+      <div className="bg-zinc-800 text-white rounded-xl shadow-xl p-3">
+        <DayPicker
+          mode="range"
+          selected={range}
+          onSelect={(range) => {
+            setRange(range);
+            if (range?.from && range?.to) {
+              onDateRangeApply?.({
+                from: range.from.toISOString().split("T")[0],
+                to: range.to.toISOString().split("T")[0],
+              });
+            }
+          }}
+          numberOfMonths={1}
+          className="bg-zinc-800 text-white rounded-xl p-2 rdp"
+          classNames={{
+            caption: "flex justify-between items-center px-4 mb-2",
+            caption_label: "text-white font-semibold text-center",
+            nav: "flex items-center gap-2",
+            nav_button: "text-white p-1 rounded hover:bg-zinc-700",
+            head_row: "text-zinc-400",
+            head_cell: "text-sm font-medium text-center",
+            day: "w-10 h-10 text-sm rounded text-center hover:bg-zinc-700 transition",
+          }}
+          modifiersClassNames={{
+            selected: "bg-zinc-900 text-zinc-100",
+            range_middle: "bg-zinc-700",
+            today: "text-gray-500 font-bold",
+          }}
+          styles={{
+            day: { borderRadius: 4 },
+          }}
+          components={{
 
-      <div
-        className={`absolute left-1/2 transform -translate-x-1/2 mt-2 w-fit transition-all duration-300 ease-in-out 
-          ${open ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"} 
-          z-[1000]`}
-      >
-        <div className="border rounded-2xl shadow-xl bg-white p-5 z-50 w-[320px]">
-          <DayPicker
-            mode="range"
-            selected={range}
-            onSelect={setRange}
-            numberOfMonths={1}
-            styles={{
-              caption: { color: "#000" },
-            }}
-          />
+            Nav: () => {
+              const { nextMonth, previousMonth, goToMonth, } = useDayPicker();
+        
+              return (
+                <div className="flex justify-between w-full px-2">
+                  <button
+                    type="button"
+                    onClick={() => previousMonth && goToMonth(previousMonth)}
+                    aria-label="Go to previous month"
+                    className="p-1 rounded hover:bg-zinc-700 text-white"
+                  >
+                    <ChevronLeftIcon className="w-5 h-5" />
+                  </button>
+        
+                  <button
+                    type="button"
+                    onClick={() => nextMonth && goToMonth(nextMonth)}
+                    aria-label="Go to next month"
+                    className="p-1 rounded hover:bg-zinc-700 text-white"
+                  >
+                    <ChevronRightIcon className="w-5 h-5" />
+                  </button>
+                </div>
+              );
+            },
+          } as Partial<DayPickerProps["components"]>} 
+        />
+
+        {range?.from && (
           <div className="mt-4 flex justify-between gap-2">
-            <button
-              onClick={() => {
-                if (range?.from && range?.to) {
-                  onDateRangeApply?.({
-                    from: range.from.toISOString().split("T")[0],
-                    to: range.to.toISOString().split("T")[0],
-                  });
-                  setOpen(false);
-                }
-              }}
-              className="flex-1 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-            >
-              Done
-            </button>
+          <button
+            onClick={() => {
+              if (range?.from && range?.to) {
+                onDateRangeApply?.({
+                  from: range.from.toISOString().split("T")[0],
+                  to: range.to.toISOString().split("T")[0],
+                });
+              }
+            }}
+            className="flex-1 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            Done
+          </button>
 
-            {range?.from && (
-              <button
-                onClick={clearDates}
-                className="flex-1 px-4 py-2 text-sm bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition"
-              >
-                Clear
-              </button>
-            )}
-          </div>
+          {range?.from && (
+            <button
+              onClick={clearDates}
+              className="flex-1 px-4 py-2 text-sm bg-gray-600 text-white rounded-lg hover:bg-gray-500 transition"
+            >
+              Clear
+            </button>
+          )}
         </div>
+        )}
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ export default function AirportInput({
           setQuery(e.target.value.toUpperCase());
           setShowSuggestions(true);
         }}
-        placeholder="Enter departure airport"
+        placeholder="Enter Departure Airport"
         className="w-full p-3 border rounded shadow-sm"
       />
       {showSuggestions && airports.length > 0 && (

@@ -4,10 +4,10 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-export const poppins = Poppins({
+const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["100", "400", "600", "700"], 
-  style: ["normal", "italic"],         
+  weight: ["100", "400", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-poppins",
   display: "swap",
 });
@@ -25,11 +25,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${poppins.variable}`}>
+    <html lang="en" className="dark">
+      <body className={`${poppins.variable} min-h-screen flex flex-col bg-zinc-800 text-white`}>
         <Header />
         <div className="min-h-screen">
-        {children}
+          {children}
         </div>
         <Footer />
       </body>

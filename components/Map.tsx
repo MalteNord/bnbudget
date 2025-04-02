@@ -52,38 +52,43 @@ export default function Map({ flightData }: { flightData: any[] }) {
     });
 
   return (
-    <div className="max-w-5xl mx-auto mt-6 rounded-xl overflow-hidden shadow-md border border-gray-200">
-      <div className="w-full h-[500px]">
-        <MapContainer
-          center={[20, 0]}
-          zoom={2}
-          scrollWheelZoom={true}
-          style={{ height: "500px", width: "900px" }}
-        >
-          <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
-          />
-          {flightData.map((flight, index) => {
-            const coords = getCoordsFromIATA(flight.destination);
-            const price = flight.price?.total ?? "N/A";
+    <div className="w-full h-full">
+      <MapContainer
+        center={[20, 0]}
+        zoom={2.5} 
+        scrollWheelZoom={true}
+        className="w-full h-full"
+        minZoom={2.5}
+        maxZoom={5}
+        maxBounds={[
+          [-85, -180],
+          [85, 180],
+        ]}
+        maxBoundsViscosity={1.0}
+      >
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        />
 
-            if (!coords) return null;
+        {flightData.map((flight, index) => {
+          const coords = getCoordsFromIATA(flight.destination);
+          const price = flight.price?.total ?? "N/A";
 
-            return (
-              <Marker
-                key={index}
-                position={coords}
-                icon={createPriceIcon(`${price}$`)}
-              >
-                <Popup>
-                  {flight.destination} — {price} USD
-                </Popup>
-              </Marker>
-            );
-          })}
-        </MapContainer>
-      </div>
+          if (!coords) return null;
+
+          return (
+            <Marker
+              key={index}
+              position={coords}
+              icon={createPriceIcon(`${price}$`)}
+            >
+              <Popup>
+                {flight.destination} — {price} USD
+              </Popup>
+            </Marker>
+          );
+        })}
+      </MapContainer>
     </div>
   );
 }
