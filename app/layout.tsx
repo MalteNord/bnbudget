@@ -29,7 +29,7 @@ export default function RootLayout({
       <body className={`${poppins.variable} min-h-screen flex flex-col bg-zinc-800 text-white`}>
         <Header />
         <div className="min-h-screen">
-          {children}
+            {children}
         </div>
         <Footer />
       </body>

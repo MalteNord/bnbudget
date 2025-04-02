@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const token = await getAmadeusAccessToken();
-    const url = `https://api.amadeus.com/v1/reference-data/locations?keyword=${keyword}`;
+    const url = `https://api.amadeus.com/v1/reference-data/locations?keyword=${keyword}&subType=AIRPORT`;
 
     console.log("🔍 Amadeus Request URL:", url);
     console.log("🔑 Access Token (short):", token.slice(0, 10) + "...");

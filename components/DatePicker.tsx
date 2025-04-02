@@ -63,10 +63,10 @@ export default function DatePicker({
   };
 
   return (
-    <div className="mb-6 text-center">
+    <div className="mb-6 text-center mt-8 border border-zinc-500 rounded py-8">
       <label className="block mb-2 font-semibold text-lg">Travel Dates</label>
 
-      <div className="bg-zinc-800 text-white rounded-xl shadow-xl p-3">
+      <div className="bg-zinc-800 text-white rounded-xl">
         <DayPicker
           mode="range"
           selected={range}

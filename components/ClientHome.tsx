@@ -34,8 +34,8 @@ export default function ClientHome() {
     <div className="flex h-screen text-white">
       {/* Sidebar */}
       <div className="w-full sm:w-[350px] flex-shrink-0 p-6 overflow-y-auto text-center">
-        <h1 className="text-xl font-semibold mb-6">Choose Departure Airport</h1>
-        <div className="space-y-6">
+        <h1 className="text-xl font-semibold mb-12 mt-12">Choose Departure Airport</h1>
+        <div className="space-y-2">
           <AirportInput onAirportSelect={setOrigin} />
           <DatePicker onDateRangeApply={handleApply} />
         </div>

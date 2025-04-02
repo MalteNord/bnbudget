@@ -44,7 +44,7 @@ export default function AirportInput({
           setShowSuggestions(true);
         }}
         placeholder="Enter Departure Airport"
-        className="w-full p-3 border rounded shadow-sm"
+        className="w-full p-3 border border-zinc-500 rounded shadow-sm"
       />
       {showSuggestions && airports.length > 0 && (
         <ul className="absolute bg-white border w-full mt-1 max-h-60 overflow-auto rounded shadow-md z-50">

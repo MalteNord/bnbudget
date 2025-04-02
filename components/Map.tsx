@@ -13,8 +13,16 @@ type Airport = {
   lon: number;
 };
 
+type EnrichedFlight = {
+  destination: string;
+  price: string;
+  coords: [number, number];
+  beerPrice?: number;
+};
+
 export default function Map({ flightData }: { flightData: any[] }) {
   const [airports, setAirports] = useState<Airport[]>([]);
+  const [flightsWithExtras, setFlightsWithExtras] = useState<EnrichedFlight[]>([]);
 
   useEffect(() => {
     const fetchAirports = async () => {
@@ -51,11 +59,45 @@ export default function Map({ flightData }: { flightData: any[] }) {
       iconAnchor: [25, 25],
     });
 
+  useEffect(() => {
+    const enrichFlights = async () => {
+      if (!airports.length || !flightData.length) return;
+
+      const enriched = await Promise.all(
+        flightData.map(async (flight) => {
+          const coords = getCoordsFromIATA(flight.destination);
+          if (!coords) return null;
+
+          let beerPrice: number | undefined;
+
+          try {
+            const res = await fetch(`/api/beer-prices?city=${flight.destination}`);
+            const data = await res.json();
+            beerPrice = data.beerPriceUSD;
+          } catch (err) {
+            console.warn(`No beer price found for ${flight.destination}`);
+          }
+
+          return {
+            destination: flight.destination,
+            price: flight.price?.total ?? "N/A",
+            coords,
+            beerPrice,
+          };
+        })
+      );
+
+      setFlightsWithExtras(enriched.filter(Boolean) as EnrichedFlight[]);
+    };
+
+    enrichFlights();
+  }, [airports, flightData]);
+
   return (
     <div className="w-full h-full">
       <MapContainer
         center={[20, 0]}
-        zoom={2.5} 
+        zoom={2.5}
         scrollWheelZoom={true}
         className="w-full h-full"
         minZoom={2.5}
@@ -66,15 +108,10 @@ export default function Map({ flightData }: { flightData: any[] }) {
         ]}
         maxBoundsViscosity={1.0}
       >
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        />
+        <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
 
-        {flightData.map((flight, index) => {
-          const coords = getCoordsFromIATA(flight.destination);
-          const price = flight.price?.total ?? "N/A";
-
-          if (!coords) return null;
+        {flightsWithExtras.map((flight, index) => {
+          const { coords, price, destination, beerPrice } = flight;
 
           return (
             <Marker
@@ -83,7 +120,11 @@ export default function Map({ flightData }: { flightData: any[] }) {
               icon={createPriceIcon(`${price}$`)}
             >
               <Popup>
-                {flight.destination} — {price} USD
+                <div>
+                  <strong>{destination}</strong><br />
+                  ✈️ Flight: {price} USD<br />
+                  🍺 Beer: {beerPrice ? `${beerPrice} USD` : "N/A"}
+                </div>
               </Popup>
             </Marker>
           );

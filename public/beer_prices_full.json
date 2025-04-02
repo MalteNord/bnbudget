@@ -1,0 +1,382 @@
+[
+  {
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "beerPriceUSD": 3.55
+  },
+  {
+    "city": "Samara",
+    "country": "Russia",
+    "beerPriceUSD": 1.18
+  },
+  {
+    "city": "Algiers",
+    "country": "Algeria",
+    "beerPriceUSD": 1.82
+  },
+  {
+    "city": "Milan",
+    "country": "Italy",
+    "beerPriceUSD": 6.48
+  },
+  {
+    "city": "Cairo",
+    "country": "Egypt",
+    "beerPriceUSD": 1.19
+  },
+  {
+    "city": "Florianopolis",
+    "country": "Brazil",
+    "beerPriceUSD": 1.94
+  },
+  {
+    "city": "Naples",
+    "country": "Italy",
+    "beerPriceUSD": 4.32
+  },
+  {
+    "city": "Baku",
+    "country": "Azerbaijan",
+    "beerPriceUSD": 1.76
+  },
+  {
+    "city": "Guadalajara",
+    "country": "Mexico",
+    "beerPriceUSD": 1.72
+  },
+  {
+    "city": "Padova",
+    "country": "Italy",
+    "beerPriceUSD": 6.48
+  },
+  {
+    "city": "Mexico City",
+    "country": "Mexico",
+    "beerPriceUSD": 2.95
+  },
+  {
+    "city": "Rome",
+    "country": "Italy",
+    "beerPriceUSD": 5.4
+  },
+  {
+    "city": "Monterrey",
+    "country": "Mexico",
+    "beerPriceUSD": 2.46
+  },
+  {
+    "city": "Yekaterinburg",
+    "country": "Russia",
+    "beerPriceUSD": 1.78
+  },
+  {
+    "city": "Sarajevo",
+    "country": "Bosnia And Herzegovina",
+    "beerPriceUSD": 2.35
+  },
+  {
+    "city": "Turin",
+    "country": "Italy",
+    "beerPriceUSD": 5.4
+  },
+  {
+    "city": "Verona",
+    "country": "Italy",
+    "beerPriceUSD": 5.4
+  },
+  {
+    "city": "Burgas",
+    "country": "Bulgaria",
+    "beerPriceUSD": 1.93
+  },
+  {
+    "city": "Belgrade",
+    "country": "Serbia",
+    "beerPriceUSD": 3.13
+  },
+  {
+    "city": "Plovdiv",
+    "country": "Bulgaria",
+    "beerPriceUSD": 2.76
+  },
+  {
+    "city": "Sofia",
+    "country": "Bulgaria",
+    "beerPriceUSD": 2.76
+  },
+  {
+    "city": "Varna",
+    "country": "Bulgaria",
+    "beerPriceUSD": 2.76
+  },
+  {
+    "city": "Novi Sad",
+    "country": "Serbia",
+    "beerPriceUSD": 2.76
+  },
+  {
+    "city": "Singapore",
+    "country": "Singapore",
+    "beerPriceUSD": 8.93
+  },
+  {
+    "city": "Podgorica",
+    "country": "Montenegro",
+    "beerPriceUSD": 2.7
+  },
+  {
+    "city": "Tokyo",
+    "country": "Japan",
+    "beerPriceUSD": 4.0
+  },
+  {
+    "city": "Almaty",
+    "country": "Kazakhstan",
+    "beerPriceUSD": 1.39
+  },
+  {
+    "city": "Astana (Nur-Sultan)",
+    "country": "Kazakhstan",
+    "beerPriceUSD": 1.39
+  },
+  {
+    "city": "Bratislava",
+    "country": "Slovakia",
+    "beerPriceUSD": 2.7
+  },
+  {
+    "city": "Zagreb",
+    "country": "Croatia",
+    "beerPriceUSD": 3.45
+  },
+  {
+    "city": "Riga",
+    "country": "Latvia",
+    "beerPriceUSD": 5.4
+  },
+  {
+    "city": "Nis",
+    "country": "Serbia",
+    "beerPriceUSD": 2.3
+  },
+  {
+    "city": "Liverpool",
+    "country": "United Kingdom",
+    "beerPriceUSD": 6.46
+  },
+  {
+    "city": "Limassol",
+    "country": "Cyprus",
+    "beerPriceUSD": 4.59
+  },
+  {
+    "city": "Abu Dhabi",
+    "country": "United Arab Emirates",
+    "beerPriceUSD": 10.89
+  },
+  {
+    "city": "Nicosia",
+    "country": "Cyprus",
+    "beerPriceUSD": 4.32
+  },
+  {
+    "city": "Dubai",
+    "country": "United Arab Emirates",
+    "beerPriceUSD": 12.25
+  },
+  {
+    "city": "Brno",
+    "country": "Czech Republic",
+    "beerPriceUSD": 2.38
+  },
+  {
+    "city": "Panama City",
+    "country": "Panama",
+    "beerPriceUSD": 3.0
+  },
+  {
+    "city": "Seoul",
+    "country": "South Korea",
+    "beerPriceUSD": 3.41
+  },
+  {
+    "city": "Plzen",
+    "country": "Czech Republic",
+    "beerPriceUSD": 2.6
+  },
+  {
+    "city": "Prague",
+    "country": "Czech Republic",
+    "beerPriceUSD": 2.6
+  },
+  {
+    "city": "Kuala Lumpur",
+    "country": "Malaysia",
+    "beerPriceUSD": 4.27
+  },
+  {
+    "city": "Phnom Penh",
+    "country": "Cambodia",
+    "beerPriceUSD": 1.5
+  },
+  {
+    "city": "Aarhus",
+    "country": "Denmark",
+    "beerPriceUSD": 8.68
+  },
+  {
+    "city": "Copenhagen",
+    "country": "Denmark",
+    "beerPriceUSD": 8.68
+  },
+  {
+    "city": "Ljubljana",
+    "country": "Slovenia",
+    "beerPriceUSD": 3.67
+  },
+  {
+    "city": "Colombo",
+    "country": "Sri Lanka",
+    "beerPriceUSD": 2.36
+  },
+  {
+    "city": "Baghdad",
+    "country": "Iraq",
+    "beerPriceUSD": 3.05
+  },
+  {
+    "city": "Alanya",
+    "country": "Turkey",
+    "beerPriceUSD": 3.29
+  },
+  {
+    "city": "Addis Ababa",
+    "country": "Ethiopia",
+    "beerPriceUSD": 1.0
+  },
+  {
+    "city": "Beijing",
+    "country": "China",
+    "beerPriceUSD": 1.1
+  },
+  {
+    "city": "Cape Town",
+    "country": "South Africa",
+    "beerPriceUSD": 2.7
+  },
+  {
+    "city": "Durban",
+    "country": "South Africa",
+    "beerPriceUSD": 1.89
+  },
+  {
+    "city": "Vilnius",
+    "country": "Lithuania",
+    "beerPriceUSD": 5.02
+  },
+  {
+    "city": "Erbil (Irbil)",
+    "country": "Iraq",
+    "beerPriceUSD": 1.91
+  },
+  {
+    "city": "Johannesburg",
+    "country": "South Africa",
+    "beerPriceUSD": 2.43
+  },
+  {
+    "city": "Chengdu",
+    "country": "China",
+    "beerPriceUSD": 1.1
+  },
+  {
+    "city": "Barcelona",
+    "country": "Spain",
+    "beerPriceUSD": 4.18
+  },
+  {
+    "city": "Bilbao",
+    "country": "Spain",
+    "beerPriceUSD": 3.51
+  },
+  {
+    "city": "Pretoria",
+    "country": "South Africa",
+    "beerPriceUSD": 2.43
+  },
+  {
+    "city": "Lima",
+    "country": "Peru",
+    "beerPriceUSD": 2.18
+  },
+  {
+    "city": "Guangzhou",
+    "country": "China",
+    "beerPriceUSD": 0.96
+  },
+  {
+    "city": "Tashkent",
+    "country": "Uzbekistan",
+    "beerPriceUSD": 1.24
+  },
+  {
+    "city": "Ulaanbaatar",
+    "country": "Mongolia",
+    "beerPriceUSD": 2.06
+  },
+  {
+    "city": "Luxembourg",
+    "country": "Luxembourg",
+    "beerPriceUSD": 7.02
+  },
+  {
+    "city": "Madrid",
+    "country": "Spain",
+    "beerPriceUSD": 3.78
+  },
+  {
+    "city": "Tallinn",
+    "country": "Estonia",
+    "beerPriceUSD": 5.4
+  },
+  {
+    "city": "Haifa",
+    "country": "Israel",
+    "beerPriceUSD": 9.32
+  },
+  {
+    "city": "Seville (Sevilla)",
+    "country": "Spain",
+    "beerPriceUSD": 2.16
+  },
+  {
+    "city": "Valencia",
+    "country": "Spain",
+    "beerPriceUSD": 3.24
+  },
+  {
+    "city": "Nanjing",
+    "country": "China",
+    "beerPriceUSD": 0.83
+  },
+  {
+    "city": "Tel Aviv-Yafo",
+    "country": "Israel",
+    "beerPriceUSD": 8.65
+  },
+  {
+    "city": "Taipei",
+    "country": "Taiwan",
+    "beerPriceUSD": 2.48
+  },
+  {
+    "city": "Skopje",
+    "country": "North Macedonia",
+    "beerPriceUSD": 2.1
+  },
+  {
+    "city": "Shanghai",
+    "country": "China",
+    "beerPriceUSD": 1.38
+  }
+]
