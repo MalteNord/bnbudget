@@ -35,7 +35,7 @@ export default function AirportInput({
   }, [query]);
 
   return (
-    <div className="relative w-full max-w-xl mx-auto">
+    <div className="relative w-[300px] mx-auto">
       <input
         type="text"
         value={query}

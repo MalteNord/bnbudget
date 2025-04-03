@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export default function Header() {
     return (
-        <header className="px-6 mt-4 pb-4 border-b border-zinc-600">
+        <header className="px-6 mt-4 pb-4">
             <div className="flex items-center space-x-4">
                 <Link href="/">
                     <Image

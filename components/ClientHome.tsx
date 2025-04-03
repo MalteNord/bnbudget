@@ -31,20 +31,21 @@ export default function ClientHome() {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row h-screen text-white">
+    <div className="flex flex-col lg:flex-row lg:h-screen min-h-screen text-white">
       {/* Sidebar */}
-      <div className="w-full md:w-[350px] flex-shrink-0 p-6 overflow-y-auto text-center z-10">
+      <div className="w-full lg:w-[350px] flex-shrink-0 p-6 overflow-y-auto text-center z-10">
         <h1 className="text-xl font-semibold mb-6 mt-4 md:mt-12">Choose Departure Airport</h1>
-        <div className="space-y-4">
+        <div className="space-y-4 max-w-md mx-auto">
           <AirportInput onAirportSelect={setOrigin} />
           <DatePicker onDateRangeApply={handleApply} />
         </div>
       </div>
-  
+
       {/* Map */}
-      <div className="flex-grow relative h-[50vh] md:h-full">
+      <div className="flex-grow relative h-[70vh] lg:h-full">
         <Map flightData={flightData} />
       </div>
     </div>
-  );  
+
+  );
 }

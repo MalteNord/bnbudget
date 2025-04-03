@@ -8,6 +8,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/20/solid";
 
 
 
+
 export default function DatePicker({
   onDateRangeApply,
 }: {
@@ -15,7 +16,6 @@ export default function DatePicker({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-
   const [range, setRange] = useState<DateRange | undefined>();
 
   useEffect(() => {
@@ -63,10 +63,10 @@ export default function DatePicker({
   };
 
   return (
-    <div className="mb-6 text-center mt-8 border border-zinc-500 rounded py-8">
+    <div className="mb-6 text-center mt-8 border border-zinc-500 rounded py-8 w-[300px] mx-auto">
       <label className="block mb-2 font-semibold text-lg">Travel Dates</label>
 
-      <div className="bg-zinc-800 text-white rounded-xl">
+      <div className="bg-zinc-800 text-white rounded">
         <DayPicker
           mode="range"
           selected={range}
@@ -82,7 +82,7 @@ export default function DatePicker({
           numberOfMonths={1}
           className="bg-zinc-800 text-white rounded-xl p-2 rdp"
           classNames={{
-            caption: "flex justify-between items-center px-4 mb-2",
+            caption: "flex justify-center items-center px-4 mb-2",
             caption_label: "text-white font-semibold text-center",
             nav: "flex items-center gap-2",
             nav_button: "text-white p-1 rounded hover:bg-zinc-700",
@@ -102,9 +102,9 @@ export default function DatePicker({
 
             Nav: () => {
               const { nextMonth, previousMonth, goToMonth, } = useDayPicker();
-        
+
               return (
-                <div className="flex justify-between w-full px-2">
+                <div className="flex justify-center gap-58 w-full px-2">
                   <button
                     type="button"
                     onClick={() => previousMonth && goToMonth(previousMonth)}
@@ -113,7 +113,7 @@ export default function DatePicker({
                   >
                     <ChevronLeftIcon className="w-5 h-5" />
                   </button>
-        
+
                   <button
                     type="button"
                     onClick={() => nextMonth && goToMonth(nextMonth)}
@@ -125,34 +125,33 @@ export default function DatePicker({
                 </div>
               );
             },
-          } as Partial<DayPickerProps["components"]>} 
+          } as Partial<DayPickerProps["components"]>}
         />
 
         {range?.from && (
-          <div className="mt-4 flex justify-between gap-2">
-          <button
-            onClick={() => {
-              if (range?.from && range?.to) {
-                onDateRangeApply?.({
-                  from: range.from.toISOString().split("T")[0],
-                  to: range.to.toISOString().split("T")[0],
-                });
-              }
-            }}
-            className="flex-1 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-          >
-            Done
-          </button>
-
-          {range?.from && (
+          <div className="mt-4 flex justify-center gap-4 font-semibold">
+            {range?.from && (
+              <button
+                onClick={clearDates}
+                className="flex px-8 py-2 text-sm bg-gray-600 text-white rounded hover:bg-gray-500 transition"
+              >
+                Clear
+              </button>
+            )}
             <button
-              onClick={clearDates}
-              className="flex-1 px-4 py-2 text-sm bg-gray-600 text-white rounded-lg hover:bg-gray-500 transition"
+              onClick={() => {
+                if (range?.from && range?.to) {
+                  onDateRangeApply?.({
+                    from: range.from.toISOString().split("T")[0],
+                    to: range.to.toISOString().split("T")[0],
+                  });
+                }
+              }}
+              className="flex px-8 py-2 text-sm bg-white text-black rounded hover:bg-gray-400 transition"
             >
-              Clear
+              Apply
             </button>
-          )}
-        </div>
+          </div>
         )}
       </div>
     </div>
