@@ -3,11 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DayPicker, DateRange, DayPickerProps, useDayPicker } from "react-day-picker";
-import { parseISO, isValid } from "date-fns";
+import { parseISO, isValid, format } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/20/solid";
-
-
-
 
 export default function DatePicker({
   onDateRangeApply,
@@ -22,13 +19,13 @@ export default function DatePicker({
     const params = new URLSearchParams(searchParams.toString());
 
     if (range?.from) {
-      params.set("start", range.from.toISOString().split("T")[0]);
+      params.set("start", format(range.from, "yyyy-MM-dd"));
     } else {
       params.delete("start");
     }
 
     if (range?.to) {
-      params.set("end", range.to.toISOString().split("T")[0]);
+      params.set("end", format(range.to, "yyyy-MM-dd"));
     } else {
       params.delete("end");
     }
@@ -36,7 +33,6 @@ export default function DatePicker({
     router.replace(`?${params.toString()}`);
   }, [range, router]);
 
-  // ✅ Load dates from URL on mount
   useEffect(() => {
     const start = searchParams.get("start");
     const end = searchParams.get("end");
@@ -74,8 +70,8 @@ export default function DatePicker({
             setRange(range);
             if (range?.from && range?.to) {
               onDateRangeApply?.({
-                from: range.from.toISOString().split("T")[0],
-                to: range.to.toISOString().split("T")[0],
+                from: format(range.from, "yyyy-MM-dd"),
+                to: format(range.to, "yyyy-MM-dd"),
               });
             }
           }}
@@ -99,9 +95,8 @@ export default function DatePicker({
             day: { borderRadius: 4 },
           }}
           components={{
-
             Nav: () => {
-              const { nextMonth, previousMonth, goToMonth, } = useDayPicker();
+              const { nextMonth, previousMonth, goToMonth } = useDayPicker();
 
               return (
                 <div className="flex justify-center gap-58 w-full px-2">
@@ -130,20 +125,18 @@ export default function DatePicker({
 
         {range?.from && (
           <div className="mt-4 flex justify-center gap-4 font-semibold">
-            {range?.from && (
-              <button
-                onClick={clearDates}
-                className="flex px-8 py-2 text-sm bg-gray-600 text-white rounded hover:bg-gray-500 transition"
-              >
-                Clear
-              </button>
-            )}
+            <button
+              onClick={clearDates}
+              className="flex px-8 py-2 text-sm bg-gray-600 text-white rounded hover:bg-gray-500 transition"
+            >
+              Clear
+            </button>
             <button
               onClick={() => {
                 if (range?.from && range?.to) {
                   onDateRangeApply?.({
-                    from: range.from.toISOString().split("T")[0],
-                    to: range.to.toISOString().split("T")[0],
+                    from: format(range.from, "yyyy-MM-dd"),
+                    to: format(range.to, "yyyy-MM-dd"),
                   });
                 }
               }}

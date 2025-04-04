@@ -1,0 +1,93 @@
+[
+    {
+      "origin": "ARN",
+      "destination": "CDG",
+      "price": { "total": "120" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "LHR",
+      "price": { "total": "150" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "BCN",
+      "price": { "total": "100" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "LED", 
+      "price": { "total": "180" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "KUF", 
+      "price": { "total": "170" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "ALG",
+      "price": { "total": "200" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "MXP",
+      "price": { "total": "140" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "CAI",
+      "price": { "total": "210" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "FLN",
+      "price": { "total": "490" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "NAP",
+      "price": { "total": "160" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "GYD",
+      "price": { "total": "260" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "GDL",
+      "price": { "total": "520" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "MEX",
+      "price": { "total": "500" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "ROM", 
+      "price": { "total": "150" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
+      "destination": "MTY",
+      "price": { "total": "540" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    }
+  ]
+  

@@ -18,6 +18,7 @@ type EnrichedFlight = {
   price: string;
   coords: [number, number];
   beerPrice?: number;
+  totalPrice?: number;
 };
 
 export default function Map({ flightData }: { flightData: any[] }) {
@@ -41,7 +42,6 @@ export default function Map({ flightData }: { flightData: any[] }) {
   const createPriceIcon = (price: string) =>
     L.divIcon({
       html: `<div style="
-        background-color: black;
         color: white;
         border-radius: 60%;
         width: 80px;
@@ -51,7 +51,6 @@ export default function Map({ flightData }: { flightData: any[] }) {
         justify-content: center;
         font-weight: bold;
         font-size: 14px;
-        border: 2px solid white;
         box-shadow: 0 0 5px rgba(0,0,0,0.2);
       ">${price}</div>`,
       className: "",
@@ -68,24 +67,34 @@ export default function Map({ flightData }: { flightData: any[] }) {
           const coords = getCoordsFromIATA(flight.destination);
           if (!coords) return null;
 
+          const match = airports.find((a) => a.iata === flight.destination);
+          const cityName = match?.city;
           let beerPrice: number | undefined;
 
-          try {
-            const res = await fetch(`/api/beer-prices?city=${flight.destination}`);
-            const data = await res.json();
-            beerPrice = data.beerPriceUSD;
-          } catch (err) {
-            console.warn(`No beer price found for ${flight.destination}`);
+          if (cityName) {
+            try {
+              const res = await fetch(`/api/beer-prices?city=${encodeURIComponent(cityName)}`);
+              const data = await res.json();
+              beerPrice = data.beerPriceUSD;
+            } catch {
+              console.warn(`No beer price found for ${cityName}`);
+            }
           }
+
+          const flightPrice = parseFloat(flight.price?.total ?? "0");
+          const hotelPrice = 90;
+          const totalPrice = flightPrice + hotelPrice + (beerPrice ?? 0);
 
           return {
             destination: flight.destination,
             price: flight.price?.total ?? "N/A",
             coords,
             beerPrice,
+            totalPrice,
           };
         })
       );
+
 
       setFlightsWithExtras(enriched.filter(Boolean) as EnrichedFlight[]);
     };
@@ -111,18 +120,21 @@ export default function Map({ flightData }: { flightData: any[] }) {
         <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
 
         {flightsWithExtras.map((flight, index) => {
-          const { coords, price, destination, beerPrice } = flight;
+          const { coords, price, destination, beerPrice, totalPrice } = flight;
+
 
           return (
             <Marker
               key={index}
               position={coords}
-              icon={createPriceIcon(`${price}$`)}
+              icon={createPriceIcon(`$${totalPrice?.toFixed(0)}`)}
             >
+
               <Popup>
                 <div>
                   <strong>{destination}</strong><br />
-                  ✈️ Flight: {price} USD<br />
+                  ✈️ Flight: {price} USD <a className="font-semibold hover:underline" href="https://www.travelpayouts.com/" target="_blank">Flights</a><br />
+                  🏨 Hotel: 90 USD <a className="font-semibold hover:underline" href="https://www.travelpayouts.com/" target="_blank">Hotels</a><br/>
                   🍺 Beer: {beerPrice ? `${beerPrice} USD` : "N/A"}
                 </div>
               </Popup>
