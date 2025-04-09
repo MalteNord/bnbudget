@@ -1,38 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { DayPicker, DateRange, DayPickerProps, useDayPicker } from "react-day-picker";
+import {
+  DayPicker,
+  DateRange,
+  DayPickerProps,
+  useDayPicker,
+} from "react-day-picker";
 import { parseISO, isValid, format } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/20/solid";
+import React from "react";
 
 export default function DatePicker({
   onDateRangeApply,
+  onClearAirport,
 }: {
-  onDateRangeApply?: (range: { from: string; to: string }) => void;
+  onDateRangeApply?: (range: { from: string | null; to: string | null }) => void;
+  onClearAirport?: () => void;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [range, setRange] = useState<DateRange | undefined>();
+  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString());
 
-    if (range?.from) {
-      params.set("start", format(range.from, "yyyy-MM-dd"));
-    } else {
-      params.delete("start");
-    }
-
-    if (range?.to) {
-      params.set("end", format(range.to, "yyyy-MM-dd"));
-    } else {
-      params.delete("end");
-    }
-
-    router.replace(`?${params.toString()}`);
-  }, [range, router]);
-
+  // Initialize from URL
   useEffect(() => {
     const start = searchParams.get("start");
     const end = searchParams.get("end");
@@ -42,6 +35,7 @@ export default function DatePicker({
       const parsedEnd = end ? parseISO(end) : undefined;
 
       if (isValid(parsedStart)) {
+        console.log("[Init] Range set from URL:", parsedStart, parsedEnd);
         setRange({
           from: parsedStart,
           to: parsedEnd && isValid(parsedEnd) ? parsedEnd : undefined,
@@ -51,12 +45,65 @@ export default function DatePicker({
   }, []);
 
   const clearDates = () => {
+    console.log("[Clear] Clearing dates");
     const params = new URLSearchParams(searchParams.toString());
     params.delete("start");
     params.delete("end");
+    params.delete("origin");
     router.replace(`?${params.toString()}`);
     setRange(undefined);
+    onDateRangeApply?.({ from: null, to: null });
+    onClearAirport?.();
   };
+
+  const handleApply = () => {
+    if (range?.from && range?.to) {
+      setIsLoading(true);
+      const formattedFrom = format(range.from, "yyyy-MM-dd");
+      const formattedTo = format(range.to, "yyyy-MM-dd");
+      console.log("[Apply] Applied date range:", formattedFrom, formattedTo);
+
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("start", formattedFrom);
+      params.set("end", formattedTo);
+      router.replace(`?${params.toString()}`);
+
+      onDateRangeApply?.({
+        from: formattedFrom,
+        to: formattedTo,
+      });
+
+      // Simulate delay or wait for actual side effects to complete
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 1000);
+    }
+  };
+
+  const CustomNav = useCallback(() => {
+    const { nextMonth, previousMonth, goToMonth } = useDayPicker();
+
+    return (
+      <div className="flex justify-center gap-58 w-full px-2">
+        <button
+          type="button"
+          onClick={() => previousMonth && goToMonth(previousMonth)}
+          aria-label="Go to previous month"
+          className="p-1 rounded hover:bg-zinc-700 text-white"
+        >
+          <ChevronLeftIcon className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => nextMonth && goToMonth(nextMonth)}
+          aria-label="Go to next month"
+          className="p-1 rounded hover:bg-zinc-700 text-white"
+        >
+          <ChevronRightIcon className="w-5 h-5" />
+        </button>
+      </div>
+    );
+  }, []);
 
   return (
     <div className="mb-6 text-center mt-8 border border-zinc-500 rounded py-8 w-[300px] mx-auto">
@@ -66,15 +113,7 @@ export default function DatePicker({
         <DayPicker
           mode="range"
           selected={range}
-          onSelect={(range) => {
-            setRange(range);
-            if (range?.from && range?.to) {
-              onDateRangeApply?.({
-                from: format(range.from, "yyyy-MM-dd"),
-                to: format(range.to, "yyyy-MM-dd"),
-              });
-            }
-          }}
+          onSelect={setRange}
           numberOfMonths={1}
           className="bg-zinc-800 text-white rounded-xl p-2 rdp"
           classNames={{
@@ -95,31 +134,7 @@ export default function DatePicker({
             day: { borderRadius: 4 },
           }}
           components={{
-            Nav: () => {
-              const { nextMonth, previousMonth, goToMonth } = useDayPicker();
-
-              return (
-                <div className="flex justify-center gap-58 w-full px-2">
-                  <button
-                    type="button"
-                    onClick={() => previousMonth && goToMonth(previousMonth)}
-                    aria-label="Go to previous month"
-                    className="p-1 rounded hover:bg-zinc-700 text-white"
-                  >
-                    <ChevronLeftIcon className="w-5 h-5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => nextMonth && goToMonth(nextMonth)}
-                    aria-label="Go to next month"
-                    className="p-1 rounded hover:bg-zinc-700 text-white"
-                  >
-                    <ChevronRightIcon className="w-5 h-5" />
-                  </button>
-                </div>
-              );
-            },
+            Nav: CustomNav,
           } as Partial<DayPickerProps["components"]>}
         />
 
@@ -132,18 +147,23 @@ export default function DatePicker({
               Clear
             </button>
             <button
-              onClick={() => {
-                if (range?.from && range?.to) {
-                  onDateRangeApply?.({
-                    from: format(range.from, "yyyy-MM-dd"),
-                    to: format(range.to, "yyyy-MM-dd"),
-                  });
-                }
-              }}
-              className="flex px-8 py-2 text-sm bg-white text-black rounded hover:bg-gray-400 transition"
+              onClick={handleApply}
+              disabled={isLoading}
+              className={`flex items-center justify-center gap-2 px-8 py-2 text-sm rounded transition ${isLoading
+                  ? "bg-gray-300 text-gray-600 cursor-not-allowed"
+                  : "bg-white text-black hover:bg-gray-400"
+                }`}
             >
-              Apply
+              {isLoading ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                  Applying...
+                </>
+              ) : (
+                "Apply"
+              )}
             </button>
+
           </div>
         )}
       </div>

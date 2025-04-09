@@ -10,28 +10,42 @@ export default function ClientHome() {
   const [origin, setOrigin] = useState<string | null>(null);
   const [dates, setDates] = useState<{ from: string; to: string } | null>(null);
   const [flightData, setFlightData] = useState<any[]>([]);
+  const [airportError, setAirportError] = useState(false);
+  const [clearAirportInput, setClearAirportInput] = useState(false); // ✅ add this!
 
-  const handleApply = async (range: { from: string; to: string }) => {
-    setDates(range);
-    if (!origin) return alert("Please select an origin airport");
-  
+
+  const handleApply = async (range: { from: string | null; to: string | null }) => {
+    if (!range.from || !range.to) {
+      setDates(null);
+      setFlightData([]);
+      return;
+    }
+
+    setDates({ from: range.from, to: range.to });
+
+    if (!origin) {
+      setAirportError(true);
+      return;
+    }
+
+    setAirportError(false);
+
     try {
       const res = await fetch(
         `/api/flights?origin=${origin}&start=${range.from}&end=${range.to}`
       );
       const json = await res.json();
-  
-      console.log("✈️ Flights response:", json); // <-- Add this
-  
+
       if (!res.ok) throw new Error(json.error || "Something went wrong");
-  
+
       setFlightData(json.data);
     } catch (err) {
       console.error("Flight fetch failed:", err);
       alert("Failed to fetch flight data. Please try again.");
     }
   };
-  
+
+
 
   return (
     <div className="flex flex-col lg:flex-row lg:h-screen min-h-screen text-white">
@@ -39,8 +53,25 @@ export default function ClientHome() {
       <div className="w-full lg:w-[350px] flex-shrink-0 p-6 overflow-y-auto text-center z-10">
         <h1 className="text-xl font-semibold mb-6 mt-4 md:mt-6">Choose Departure Airport</h1>
         <div className="space-y-4 max-w-md mx-auto">
-          <AirportInput onAirportSelect={setOrigin} />
-          <DatePicker onDateRangeApply={handleApply} />
+          <AirportInput
+            onAirportSelect={(iata) => {
+              setOrigin(iata || null);
+              setAirportError(false);
+              setClearAirportInput(false); // reset flag
+            }}
+            hasError={airportError}
+            clearInput={clearAirportInput}
+          />
+
+          <DatePicker
+            onDateRangeApply={handleApply}
+            onClearAirport={() => {
+              setFlightData([]);
+              setOrigin(null);
+              setClearAirportInput(true); // trigger input reset
+            }}
+          />
+
         </div>
       </div>
 

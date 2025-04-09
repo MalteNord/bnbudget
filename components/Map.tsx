@@ -60,7 +60,13 @@ export default function Map({ flightData }: { flightData: any[] }) {
 
   useEffect(() => {
     const enrichFlights = async () => {
-      if (!airports.length || !flightData.length) return;
+      if (!airports.length) return;
+
+      // 🔧 If no flights, clear the map
+      if (!flightData.length) {
+        setFlightsWithExtras([]);
+        return;
+      }
 
       const enriched = await Promise.all(
         flightData.map(async (flight) => {
@@ -95,12 +101,12 @@ export default function Map({ flightData }: { flightData: any[] }) {
         })
       );
 
-
       setFlightsWithExtras(enriched.filter(Boolean) as EnrichedFlight[]);
     };
 
     enrichFlights();
   }, [airports, flightData]);
+
 
   return (
     <div className="w-full h-full">
@@ -134,7 +140,7 @@ export default function Map({ flightData }: { flightData: any[] }) {
                 <div>
                   <strong>{destination}</strong><br />
                   ✈️ Flight: {price} USD <a className="font-semibold hover:underline" href="https://www.travelpayouts.com/" target="_blank">Flights</a><br />
-                  🏨 Hotel: 90 USD <a className="font-semibold hover:underline" href="https://www.travelpayouts.com/" target="_blank">Hotels</a><br/>
+                  🏨 Hotel: 90 USD <a className="font-semibold hover:underline" href="https://www.travelpayouts.com/" target="_blank">Hotels</a><br />
                   🍺 Beer: {beerPrice ? `${beerPrice} USD` : "N/A"}
                 </div>
               </Popup>
