@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,6 +11,7 @@ import {
 import { parseISO, isValid, format } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/20/solid";
 import React from "react";
+import { useTheme } from "@/components/ThemeContext";
 
 export default function DatePicker({
   onDateRangeApply,
@@ -24,6 +25,8 @@ export default function DatePicker({
   const [range, setRange] = useState<DateRange | undefined>();
   const [isLoading, setIsLoading] = useState(false);
 
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   // Initialize from URL
   useEffect(() => {
@@ -35,7 +38,6 @@ export default function DatePicker({
       const parsedEnd = end ? parseISO(end) : undefined;
 
       if (isValid(parsedStart)) {
-        console.log("[Init] Range set from URL:", parsedStart, parsedEnd);
         setRange({
           from: parsedStart,
           to: parsedEnd && isValid(parsedEnd) ? parsedEnd : undefined,
@@ -45,7 +47,6 @@ export default function DatePicker({
   }, []);
 
   const clearDates = () => {
-    console.log("[Clear] Clearing dates");
     const params = new URLSearchParams(searchParams.toString());
     params.delete("start");
     params.delete("end");
@@ -61,7 +62,6 @@ export default function DatePicker({
       setIsLoading(true);
       const formattedFrom = format(range.from, "yyyy-MM-dd");
       const formattedTo = format(range.to, "yyyy-MM-dd");
-      console.log("[Apply] Applied date range:", formattedFrom, formattedTo);
 
       const params = new URLSearchParams(searchParams.toString());
       params.set("start", formattedFrom);
@@ -73,10 +73,7 @@ export default function DatePicker({
         to: formattedTo,
       });
 
-      // Simulate delay or wait for actual side effects to complete
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 1000);
+      setTimeout(() => setIsLoading(false), 1000);
     }
   };
 
@@ -89,7 +86,7 @@ export default function DatePicker({
           type="button"
           onClick={() => previousMonth && goToMonth(previousMonth)}
           aria-label="Go to previous month"
-          className="p-1 rounded hover:bg-zinc-700 text-white"
+          className={`p-1 rounded ${isDark ? 'text-white hover:bg-zinc-700' : 'text-black hover:bg-gray-100'}`}
         >
           <ChevronLeftIcon className="w-5 h-5" />
         </button>
@@ -97,38 +94,43 @@ export default function DatePicker({
           type="button"
           onClick={() => nextMonth && goToMonth(nextMonth)}
           aria-label="Go to next month"
-          className="p-1 rounded hover:bg-zinc-700 text-white"
+          className={`p-1 rounded ${isDark ? 'text-white hover:bg-zinc-700' : 'text-black hover:bg-gray-100'}`}
         >
           <ChevronRightIcon className="w-5 h-5" />
         </button>
       </div>
     );
-  }, []);
+  }, [isDark]);
 
   return (
     <div className="mb-6 text-center mt-8 border border-zinc-500 rounded py-8 w-[300px] mx-auto">
-      <label className="block mb-2 font-semibold text-lg">Travel Dates</label>
+      <label className={`mb-2 font-semibold text-lg ${isDark ? 'text-white' : 'text-black'}`}>
+        Travel Dates
+      </label>
 
-      <div className="bg-zinc-800 text-white rounded">
+
+      <div className={`${isDark ? 'text-white' : ' text-black'} rounded`}>
         <DayPicker
           mode="range"
           selected={range}
           onSelect={setRange}
           numberOfMonths={1}
-          className="bg-zinc-800 text-white rounded-xl p-2 rdp"
+          className={`p-2 rdp ${isDark ? 'text-white' : 'text-black'}`}
           classNames={{
             caption: "flex justify-center items-center px-4 mb-2",
-            caption_label: "text-white font-semibold text-center",
+            caption_label: isDark
+              ? "text-white font-semibold text-center"
+              : "text-black font-semibold text-center",
             nav: "flex items-center gap-2",
-            nav_button: "text-white p-1 rounded hover:bg-zinc-700",
-            head_row: "text-zinc-400",
+            nav_button: `${isDark ? 'text-white hover:bg-zinc-700' : 'text-black hover:bg-gray-100'} p-1 rounded`,
+            head_row: isDark ? "text-zinc-400" : "text-gray-500",
             head_cell: "text-sm font-medium text-center",
-            day: "w-10 h-10 text-sm rounded text-center hover:bg-zinc-700 transition",
+            day: `w-10 h-10 text-sm rounded text-center transition ${isDark ? 'hover:bg-zinc-700' : 'hover:bg-gray-400'}`,
           }}
           modifiersClassNames={{
-            selected: "bg-zinc-900 text-zinc-100",
-            range_middle: "bg-zinc-700",
-            today: "text-gray-500 font-bold",
+            selected: isDark ? "bg-zinc-900 text-zinc-100" : "bg-gray-500 text-white",
+            range_middle: isDark ? "bg-zinc-700" : "bg-gray-500",
+            today: isDark ? "text-gray-500 font-bold" : "text-black font-bold",
           }}
           styles={{
             day: { borderRadius: 4 },
@@ -139,10 +141,12 @@ export default function DatePicker({
         />
 
         {range?.from && (
-          <div className="mt-4 flex justify-center gap-4 font-semibold">
+          <div className='flex justify-center gap-4 font-semibold'>
             <button
               onClick={clearDates}
-              className="flex px-8 py-2 text-sm bg-gray-600 text-white rounded hover:bg-gray-500 transition"
+              className={`flex px-8 py-2 text-sm rounded transition ${isDark
+                ? 'bg-gray-600 text-white hover:bg-gray-500'
+                : 'bg-gray-400 text-black hover:bg-gray-500'}`}
             >
               Clear
             </button>
@@ -151,7 +155,9 @@ export default function DatePicker({
               disabled={isLoading}
               className={`flex items-center justify-center gap-2 px-8 py-2 text-sm rounded transition ${isLoading
                   ? "bg-gray-300 text-gray-600 cursor-not-allowed"
-                  : "bg-white text-black hover:bg-gray-400"
+                  : isDark
+                    ? "bg-white text-black hover:bg-gray-300"
+                    : "bg-black text-white hover:bg-gray-800"
                 }`}
             >
               {isLoading ? (
@@ -163,7 +169,6 @@ export default function DatePicker({
                 "Apply"
               )}
             </button>
-
           </div>
         )}
       </div>

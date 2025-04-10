@@ -1,1 +1,36 @@
 @import "tailwindcss";
+
+/* Tailwind 4.1 dark mode variant config */
+@custom-variant dark (&:where(.dark &));
+
+/* Optional: smooth transition */
+html,
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Fix popup white background in dark mode */
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background-color: #27272a !important; /* Tailwind zinc-800 */
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Optional: style links inside popups */
+.dark .leaflet-popup-content-wrapper a {
+  color: #60a5fa !important; /* Tailwind blue-400 */
+}
+
+.light .leaflet-popup-content-wrapper,
+.light .leaflet-popup-tip {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.light .leaflet-popup-content-wrapper a {
+  color: #1d4ed8 !important; /* Tailwind blue-700 */
+}

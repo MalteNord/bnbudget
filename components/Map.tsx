@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useTheme } from "@/components/ThemeContext";
 
 type Airport = {
   iata: string;
@@ -24,6 +25,8 @@ type EnrichedFlight = {
 export default function Map({ flightData }: { flightData: any[] }) {
   const [airports, setAirports] = useState<Airport[]>([]);
   const [flightsWithExtras, setFlightsWithExtras] = useState<EnrichedFlight[]>([]);
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
 
   useEffect(() => {
     const fetchAirports = async () => {
@@ -42,8 +45,7 @@ export default function Map({ flightData }: { flightData: any[] }) {
   const createPriceIcon = (price: string) =>
     L.divIcon({
       html: `<div style="
-        color: white;
-        border-radius: 60%;
+        color: ${isDark ? 'white' : 'black'};
         width: 80px;
         height: 20px;
         display: flex;
@@ -51,7 +53,6 @@ export default function Map({ flightData }: { flightData: any[] }) {
         justify-content: center;
         font-weight: bold;
         font-size: 14px;
-        box-shadow: 0 0 5px rgba(0,0,0,0.2);
       ">${price}</div>`,
       className: "",
       iconSize: [50, 50],
@@ -62,7 +63,6 @@ export default function Map({ flightData }: { flightData: any[] }) {
     const enrichFlights = async () => {
       if (!airports.length) return;
 
-      // 🔧 If no flights, clear the map
       if (!flightData.length) {
         setFlightsWithExtras([]);
         return;
@@ -107,6 +107,13 @@ export default function Map({ flightData }: { flightData: any[] }) {
     enrichFlights();
   }, [airports, flightData]);
 
+  const tileLayerUrl = isDark
+    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+    : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+
+  const popupClass = isDark
+    ? "bg-zinc-800 text-white"
+    : "bg-white text-black";
 
   return (
     <div className="w-full h-full">
@@ -123,11 +130,10 @@ export default function Map({ flightData }: { flightData: any[] }) {
         ]}
         maxBoundsViscosity={1.0}
       >
-        <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+        <TileLayer url={tileLayerUrl} />
 
         {flightsWithExtras.map((flight, index) => {
           const { coords, price, destination, beerPrice, totalPrice } = flight;
-
 
           return (
             <Marker
@@ -135,12 +141,11 @@ export default function Map({ flightData }: { flightData: any[] }) {
               position={coords}
               icon={createPriceIcon(`$${totalPrice?.toFixed(0)}`)}
             >
-
               <Popup>
-                <div>
+                <div className={`p-1 rounded text-sm ${popupClass}`}>
                   <strong>{destination}</strong><br />
-                  ✈️ Flight: {price} USD <a className="font-semibold hover:underline" href="https://www.travelpayouts.com/" target="_blank">Flights</a><br />
-                  🏨 Hotel: 90 USD <a className="font-semibold hover:underline" href="https://www.travelpayouts.com/" target="_blank">Hotels</a><br />
+                  ✈️ Flight: {price} USD <a className="font-semibold underline" href="https://www.travelpayouts.com/" target="_blank">Flights</a><br />
+                  🏨 Hotel: 90 USD <a className="font-semibold underline" href="https://www.travelpayouts.com/" target="_blank">Hotels</a><br />
                   🍺 Beer: {beerPrice ? `${beerPrice} USD` : "N/A"}
                 </div>
               </Popup>

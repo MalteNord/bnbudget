@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { ThemeProvider } from "@/components/ThemeContext";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -11,8 +12,6 @@ const poppins = Poppins({
   variable: "--font-poppins",
   display: "swap",
 });
-
-
 
 export const metadata: Metadata = {
   title: "BnBudget",
@@ -25,13 +24,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${poppins.variable} min-h-screen flex flex-col bg-zinc-800 text-white`}>
-        <Header />
-        <div className="min-h-screen">
-            {children}
-        </div>
-        <Footer />
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${poppins.variable} min-h-screen flex flex-col bg-white text-black dark:bg-zinc-800 dark:text-white transition-colors`}>
+        <ThemeProvider>
+          <Header />
+          <main className="min-h-screen">{children}</main>
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -1,18 +1,22 @@
-"use client";
+'use client';
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import AirportInput from "./AirportInput";
 import DatePicker from "./DatePicker";
+import { useTheme } from "@/components/ThemeContext";
+
 const Map = dynamic(() => import("@/components/Map"), { ssr: false });
-import dynamic from "next/dynamic";
 
 export default function ClientHome() {
   const [origin, setOrigin] = useState<string | null>(null);
   const [dates, setDates] = useState<{ from: string; to: string } | null>(null);
   const [flightData, setFlightData] = useState<any[]>([]);
   const [airportError, setAirportError] = useState(false);
-  const [clearAirportInput, setClearAirportInput] = useState(false); // ✅ add this!
+  const [clearAirportInput, setClearAirportInput] = useState(false);
 
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   const handleApply = async (range: { from: string | null; to: string | null }) => {
     if (!range.from || !range.to) {
@@ -45,19 +49,19 @@ export default function ClientHome() {
     }
   };
 
-
-
   return (
-    <div className="flex flex-col lg:flex-row lg:h-screen min-h-screen text-white">
+    <div className={`flex flex-col lg:flex-row lg:h-screen min-h-screen transition-colors`}>
       {/* Sidebar */}
       <div className="w-full lg:w-[350px] flex-shrink-0 p-6 overflow-y-auto text-center z-10">
-        <h1 className="text-xl font-semibold mb-6 mt-4 md:mt-6">Choose Departure Airport</h1>
+        <h1 className={`text-xl font-semibold mb-6 mt-4 md:mt-6 ${isDark ? 'text-white' : 'text-black'}`}>
+          Choose Departure Airport
+        </h1>
         <div className="space-y-4 max-w-md mx-auto">
           <AirportInput
             onAirportSelect={(iata) => {
               setOrigin(iata || null);
               setAirportError(false);
-              setClearAirportInput(false); // reset flag
+              setClearAirportInput(false);
             }}
             hasError={airportError}
             clearInput={clearAirportInput}
@@ -68,10 +72,9 @@ export default function ClientHome() {
             onClearAirport={() => {
               setFlightData([]);
               setOrigin(null);
-              setClearAirportInput(true); // trigger input reset
+              setClearAirportInput(true);
             }}
           />
-
         </div>
       </div>
 
@@ -80,6 +83,5 @@ export default function ClientHome() {
         <Map flightData={flightData} />
       </div>
     </div>
-
   );
 }

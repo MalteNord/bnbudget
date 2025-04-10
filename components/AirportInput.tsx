@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTheme } from "@/components/ThemeContext";
 
 type Airport = {
   iata: string;
@@ -28,8 +29,11 @@ export default function AirportInput({
   const [airports, setAirports] = useState<Airport[]>([]);
   const [suggestions, setSuggestions] = useState<Airport[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
-  const restoredFromUrl = useRef(false); // 🧠 prevent double-init
+
+  const restoredFromUrl = useRef(false);
 
   //clear
   useEffect(() => {
@@ -38,7 +42,7 @@ export default function AirportInput({
       onAirportSelect(null);
     }
   }, [clearInput, onAirportSelect]);
-  
+
 
   // Load airport list
   useEffect(() => {
@@ -103,7 +107,7 @@ export default function AirportInput({
     const params = new URLSearchParams(searchParams.toString());
     params.delete("origin");
     router.replace(`?${params.toString()}`);
-    onAirportSelect(null); // ⛔ inform parent it's cleared
+    onAirportSelect(null);
   };
 
   return (
@@ -115,15 +119,12 @@ export default function AirportInput({
           const value = e.target.value;
           setQuery(value);
           setShowSuggestions(true);
-
-          if (value === "") {
-            handleClear();
-          }
+          if (value === "") handleClear();
         }}
         placeholder="Stockholm..."
-        className={`w-full p-3 border rounded shadow-sm transition ${
-          hasError ? "border-red-500" : "border-zinc-500"
-        }`}
+        className={`w-full p-3 border rounded shadow-sm transition 
+      ${hasError ? "border-red-500" : "border-zinc-500"} 
+      ${isDark ? "text-white placeholder-gray-400" : " text-black placeholder-gray-600"}`}
       />
 
       {hasError && (
@@ -133,12 +134,16 @@ export default function AirportInput({
       )}
 
       {showSuggestions && suggestions.length > 0 && (
-        <ul className="absolute bg-zinc-900 border w-full mt-1 max-h-40 overflow-auto rounded shadow-md z-50">
+        <ul
+          className={`absolute w-full mt-1 max-h-40 overflow-auto rounded shadow-md z-50 border 
+        ${isDark ? "bg-zinc-900 text-white border-zinc-600" : "bg-white text-black border-gray-300"}`}
+        >
           {suggestions.map((airport) => (
             <li
               key={airport.iata}
               onClick={() => handleSelect(airport)}
-              className="p-2 hover:bg-zinc-800 cursor-pointer"
+              className={`p-2 cursor-pointer transition 
+            ${isDark ? "hover:bg-zinc-800" : "hover:bg-gray-100"}`}
             >
               {airport.iata} - {airport.city} ({airport.name})
             </li>
@@ -146,5 +151,6 @@ export default function AirportInput({
         </ul>
       )}
     </div>
+
   );
 }
