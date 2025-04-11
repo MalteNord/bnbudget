@@ -160,7 +160,6 @@ export default function DatePicker({
                   {isLoading ? (
                     <>
                       <div className="h-3 w-3 mr-2 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                      Applying...
                     </>
                   ) : (
                     "Apply"

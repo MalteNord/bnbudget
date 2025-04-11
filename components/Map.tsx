@@ -29,30 +29,7 @@ type EnrichedFlight = {
 function PriceMarker({ flight }: { flight: EnrichedFlight }) {
   const { theme } = useTheme()
   const isDark = theme === "dark"
-  const map = useMap()
   const markerRef = useRef<L.Marker>(null)
-
-  useEffect(() => {
-    const marker = markerRef.current
-    if (!marker) return
-
-    // Rebind the flyTo logic on click
-    marker.on("click", () => {
-      map.flyTo(flight.coords, 5, {
-        animate: true,
-        duration: 1,
-      })
-    })
-
-    // If popup is open and theme changes, force re-render it
-    const popup = marker.getPopup()
-    if (popup && marker.isPopupOpen()) {
-      popup.remove()        // remove current popup
-      popup.addTo(map)      // re-add it with updated class
-      marker.openPopup()    // open again
-    }
-  }, [theme, flight.coords, map])
-
 
   const createPriceIcon = () =>
     L.divIcon({
@@ -79,7 +56,10 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
 
   return (
     <Marker position={flight.coords} icon={createPriceIcon()} ref={markerRef}>
-      <Popup className={isDark ? "dark-popup" : "light-popup"}>
+      <Popup
+        key={theme} 
+        className={isDark ? "dark-popup" : "light-popup"}
+      >
         <div className={`p-2 rounded text-sm ${isDark ? "bg-slate-800 text-white" : "bg-white text-gray-800"}`}>
           <div className="font-bold text-base mb-1 flex items-center">
             <span className="mr-1.5 text-blue-500">
