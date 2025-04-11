@@ -82,7 +82,7 @@ export default function ClientHome() {
           </p>
         </motion.div>
 
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
+        <div className="relative flex flex-col lg:flex-row gap-6 lg:gap-8">
           {/* Search Panel */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -176,10 +176,11 @@ export default function ClientHome() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="flex-grow h-[70vh] lg:h-[80vh] rounded-lg overflow-hidden shadow-lg border"
+            className="relative z-0 flex-grow h-[70vh] lg:h-[80vh] rounded-lg overflow-hidden shadow-lg border"
           >
             <Map flightData={flightData} />
           </motion.div>
+
         </div>
       </div>
     </div>
