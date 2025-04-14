@@ -89,15 +89,25 @@ export default function ClientHome({
 
 
   const handleApply = (range: { from: string | null; to: string | null }) => {
+    // Trigger airport validation if no origin is selected
+    if (!origin) {
+      setAirportError(true)
+      return
+    }
+  
+    // Basic date validation
     if (!range.from || !range.to) {
       setDates(null)
       setEnrichedFlights([])
       setShowResults(false)
       return
     }
-
+  
+    // Clear error if validation passed
+    setAirportError(false)
     setDates({ from: range.from, to: range.to })
   }
+  
 
   useEffect(() => {
     if (!dates || !origin) return
@@ -183,14 +193,7 @@ export default function ClientHome({
                     />
                   </div>
 
-                  <Button
-                    className="w-full gap-2"
-                    disabled={!origin || !dates}
-                    onClick={() => dates && handleApply(dates)}
-                  >
-                    <Search className="h-4 w-4" />
-                    Find Flights
-                  </Button>
+
                 </div>
               </CardContent>
             </Card>
