@@ -1,5 +1,5 @@
 "use client"
-import { useTheme } from "@/components/ThemeContext"
+import { useTheme } from "@/components/theme/ThemeContext"
 import { Sun, Moon } from "lucide-react"
 import { motion } from "framer-motion"
 

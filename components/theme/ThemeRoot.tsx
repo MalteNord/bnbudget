@@ -1,6 +1,6 @@
 "use client"
 
-import { useTheme } from "./ThemeContext"
+import { useTheme } from "./theme/ThemeContext"
 import React from "react"
 import Header from "./Header"
 import Footer from "./Footer"

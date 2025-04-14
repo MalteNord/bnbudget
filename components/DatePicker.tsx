@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { DayPicker, type DateRange } from "react-day-picker"
 import { parseISO, isValid, format, addDays } from "date-fns"
 import { Calendar } from "lucide-react"
-import { useTheme } from "@/components/ThemeContext"
+import { useTheme } from "@/components/theme/ThemeContext"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/card"
 import { motion, AnimatePresence } from "framer-motion"
@@ -160,7 +160,6 @@ export default function DatePicker({
                   {isLoading ? (
                     <>
                       <div className="h-3 w-3 mr-2 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                      Applying...
                     </>
                   ) : (
                     "Apply"
