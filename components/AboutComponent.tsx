@@ -58,7 +58,7 @@ export default function AboutComponent() {
                         <li className="flex items-start gap-3">
                             <MousePointerClick className={`h-5 w-5 mt-1 ${isDark ? "text-yellow-300" : "text-yellow-600"}`} />
                             <span>
-                                <strong>Click a Marker:</strong> See detailed breakdowns in a popup — flights, hotels, even beer prices 🍻.
+                                <strong>Click a Marker:</strong> See detailed breakdowns in a popup — flights, hotels, even beer prices. 🍻
                             </span>
                         </li>
                     </ol>
@@ -75,7 +75,7 @@ export default function AboutComponent() {
                         a trip might cost without jumping between different websites.
                     </p>
                     <p className={`text-lg mt-4 text-center ${isDark ? "text-gray-300" : "text-black"}`}>
-                        The beer price? That’s a classic reference — a fun and relatable way to measure how cheap or expensive a country is 🍺.
+                        The beer price is just a fun and relatable way to measure how cheap or expensive a country is. 🍺
                     </p>
                 </section>
 
