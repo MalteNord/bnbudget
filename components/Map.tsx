@@ -5,7 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useTheme } from "@/components/theme/ThemeContext"
-import { Plane, Beer, Hotel, ExternalLink } from "lucide-react"
+import { Plane, Beer, Hotel, ExternalLink, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import Link from "next/link"
 
@@ -119,14 +119,18 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
             </div>
           </div>
 
-          <div className="mt-3 flex justify-between items-center">
-
+          <div className="mt-2">
             {getDestinationSlug() && (
               <Link href={`/details/${getDestinationSlug()}`}>
-                <Button size="sm" className="text-xs py-1 h-7">
+                <Button
+                  size="nopadding"
+                  className="text-xs py-1 h-7 inline-flex items-center gap-1 group"
+                >
                   View Details
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Button>
               </Link>
+
             )}
           </div>
         </div>
