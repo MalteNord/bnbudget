@@ -1,9 +1,10 @@
 "use client"
 
+import Footer from "../Footer"
+import Header from "../Header"
 import { useTheme } from "./ThemeContext"
 import React from "react"
-import Header from "./Header"
-import Footer from "./Footer"
+
 
 export default function ThemeRoot({ children }: { children: React.ReactNode }) {
   const { theme } = useTheme()

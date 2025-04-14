@@ -1,16 +1,7 @@
 import type { Metadata } from "next"
-import { Poppins } from "next/font/google"
 import "./globals.css"
-import { ThemeProvider } from "@/components/ThemeContext"
-import ThemeRoot from "@/components/ThemeRoot"
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["100", "400", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-poppins",
-  display: "swap",
-})
+import { ThemeProvider } from "@/components/theme/ThemeContext"
+import ThemeRoot from "@/components/theme/ThemeRoot"
 
 export const metadata: Metadata = {
   title: "BnBudget",

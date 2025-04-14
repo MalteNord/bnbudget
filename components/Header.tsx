@@ -1,8 +1,8 @@
 "use client"
 import Link from "next/link"
 import Image from "next/image"
-import ThemeToggle from "./ThemeToggle"
-import { useTheme } from "@/components/ThemeContext"
+import ThemeToggle from "./theme/ThemeToggle"
+import { useTheme } from "@/components/theme/ThemeContext"
 
 export default function Header() {
   const { theme } = useTheme()

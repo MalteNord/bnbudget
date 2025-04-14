@@ -1,6 +1,6 @@
 "use client"
 
-import { useTheme } from "@/components/ThemeContext"
+import { useTheme } from "@/components/theme/ThemeContext"
 import { Plane, Calendar, MapPin, Info, MousePointerClick, Compass } from "lucide-react"
 import TransitionWrapper from "@/components/TransitionWrapper"
 import Link from "next/link"
@@ -16,7 +16,6 @@ export default function AboutComponent() {
                 <h1 className={`text-4xl font-bold text-center mb-12 ${isDark ? "text-blue-400" : "text-blue-700"}`}>
                     About
                 </h1>
-
                 <section className="mb-16">
                     <div className={`flex items-center justify-center mb-4 gap-2 ${isDark ? "text-blue-400" : "text-blue-700"}`}>
                         <Info className="h-6 w-6" />
@@ -96,9 +95,6 @@ export default function AboutComponent() {
                         </Button>
                     </Link>
                 </div>
-
-
-
             </main>
         </TransitionWrapper>
     )

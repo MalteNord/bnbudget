@@ -1,19 +1,12 @@
+// Updated Map.tsx to remove data fetching and expect enriched flights from server
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useRef } from "react"
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
-import { useTheme } from "@/components/ThemeContext"
+import { useTheme } from "@/components/theme/ThemeContext"
 import { Plane, Beer, Hotel } from "lucide-react"
-
-type Airport = {
-  iata: string
-  city: string
-  country: string
-  lat: number
-  lon: number
-}
 
 type EnrichedFlight = {
   destination: string
@@ -25,11 +18,30 @@ type EnrichedFlight = {
   country?: string
 }
 
-// Custom marker component
 function PriceMarker({ flight }: { flight: EnrichedFlight }) {
   const { theme } = useTheme()
   const isDark = theme === "dark"
+  const map = useMap()
   const markerRef = useRef<L.Marker>(null)
+
+  useEffect(() => {
+    const marker = markerRef.current
+    if (!marker) return
+
+    marker.on("click", () => {
+      map.flyTo(flight.coords, 5, {
+        animate: true,
+        duration: 1,
+      })
+    })
+
+    const popup = marker.getPopup()
+    if (popup && marker.isPopupOpen()) {
+      popup.remove()
+      popup.addTo(map)
+      marker.openPopup()
+    }
+  }, [theme, flight.coords, map])
 
   const createPriceIcon = () =>
     L.divIcon({
@@ -56,10 +68,7 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
 
   return (
     <Marker position={flight.coords} icon={createPriceIcon()} ref={markerRef}>
-      <Popup
-        key={theme} 
-        className={isDark ? "dark-popup" : "light-popup"}
-      >
+      <Popup className={isDark ? "dark-popup" : "light-popup"}>
         <div className={`p-2 rounded text-sm ${isDark ? "bg-slate-800 text-white" : "bg-white text-gray-800"}`}>
           <div className="font-bold text-base mb-1 flex items-center">
             <span className="mr-1.5 text-blue-500">
@@ -109,7 +118,7 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
               rel="noopener noreferrer"
               className={`text-blue-500 hover:underline ${isDark ? "text-blue-400" : "text-blue-600"}`}
             >
-              Book now →
+              Details →
             </a>
           </div>
         </div>
@@ -118,13 +127,11 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
   )
 }
 
-// Map component that updates when flights change
 function MapContent({ flights }: { flights: EnrichedFlight[] }) {
   const map = useMap()
 
   useEffect(() => {
     if (flights.length > 0) {
-      // Calculate bounds from all flight destinations
       const bounds = L.latLngBounds(flights.map((f) => f.coords))
       map.fitBounds(bounds, { padding: [50, 50] })
     }
@@ -133,14 +140,11 @@ function MapContent({ flights }: { flights: EnrichedFlight[] }) {
   return null
 }
 
-export default function Map({ flightData }: { flightData: any[] }) {
-  const [airports, setAirports] = useState<Airport[]>([])
-  const [flightsWithExtras, setFlightsWithExtras] = useState<EnrichedFlight[]>([])
+export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
   const { theme } = useTheme()
   const isDark = theme === "dark"
   const mapRef = useRef<L.Map>(null)
 
-  // Add dark mode styles for Leaflet popups
   useEffect(() => {
     if (typeof document !== "undefined") {
       const style = document.createElement("style")
@@ -161,70 +165,6 @@ export default function Map({ flightData }: { flightData: any[] }) {
     }
   }, [])
 
-  useEffect(() => {
-    const fetchAirports = async () => {
-      const res = await fetch("/airports.json")
-      const data = await res.json()
-      setAirports(data)
-    }
-    fetchAirports()
-  }, [])
-
-  const getCoordsFromIATA = (iata: string): [number, number] | null => {
-    const match = airports.find((a) => a.iata === iata)
-    return match ? [match.lat, match.lon] : null
-  }
-
-  useEffect(() => {
-    const enrichFlights = async () => {
-      if (!airports.length) return
-
-      if (!flightData.length) {
-        setFlightsWithExtras([])
-        return
-      }
-
-      const enriched = await Promise.all(
-        flightData.map(async (flight) => {
-          const coords = getCoordsFromIATA(flight.destination)
-          if (!coords) return null
-
-          const match = airports.find((a) => a.iata === flight.destination)
-          const cityName = match?.city
-          let beerPrice: number | undefined
-
-          if (cityName) {
-            try {
-              const res = await fetch(`/api/beer-prices?city=${encodeURIComponent(cityName)}`)
-              const data = await res.json()
-              beerPrice = data.beerPriceUSD
-            } catch {
-              console.warn(`No beer price found for ${cityName}`)
-            }
-          }
-
-          const flightPrice = Number.parseFloat(flight.price?.total ?? "0")
-          const hotelPrice = 90
-          const totalPrice = flightPrice + hotelPrice + (beerPrice ?? 0)
-
-          return {
-            destination: flight.destination,
-            price: flight.price?.total ?? "N/A",
-            coords,
-            beerPrice,
-            totalPrice,
-            city: match?.city,
-            country: match?.country,
-          }
-        }),
-      )
-
-      setFlightsWithExtras(enriched.filter(Boolean) as EnrichedFlight[])
-    }
-
-    enrichFlights()
-  }, [airports, flightData])
-
   const tileLayerUrl = isDark
     ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
     : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
@@ -238,32 +178,24 @@ export default function Map({ flightData }: { flightData: any[] }) {
         className="w-full h-full"
         minZoom={2}
         maxZoom={10}
-        maxBounds={[
-          [-85, -180],
-          [85, 180],
-        ]}
+        maxBounds={[[-85, -180], [85, 180]]}
         maxBoundsViscosity={1.0}
         ref={mapRef}
       >
         <TileLayer
           url={tileLayerUrl}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
 
-        {flightsWithExtras.map((flight, index) => (
+        {flightData.map((flight, index) => (
           <PriceMarker key={index} flight={flight} />
         ))}
 
-        <MapContent flights={flightsWithExtras} />
+        <MapContent flights={flightData} />
       </MapContainer>
 
       {flightData.length === 0 && (
-        <div
-          className={`absolute inset-0 flex items-center justify-center ${isDark ? "bg-zinc-900/50" : "bg-gray-100/50"}`}
-        >
-          <div
-            className={`text-center p-6 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-white text-gray-800"} shadow-lg`}
-          >
+        <div className={`absolute inset-0 flex items-center justify-center ${isDark ? "bg-zinc-900/50" : "bg-gray-100/50"}`}>
+          <div className={`text-center p-6 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-white text-gray-800"} shadow-lg`}>
             <Plane className={`h-12 w-12 mx-auto mb-4 ${isDark ? "text-blue-400" : "text-blue-600"}`} />
             <h3 className="text-xl font-bold mb-2">No Flights Selected</h3>
             <p className={`${isDark ? "text-gray-300" : "text-gray-600"}`}>

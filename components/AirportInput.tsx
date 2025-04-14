@@ -1,12 +1,11 @@
+// Updated AirportInput.tsx to remove data fetching and accept airports via props
 "use client"
 
 import { useEffect, useState, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useTheme } from "@/components/ThemeContext"
+import { useTheme } from "@/components/theme/ThemeContext"
 import { Search, X } from "lucide-react"
-// Make sure the import path matches your file system case exactly
 import { Input } from "@/components/ui/input"
-
 import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "./ui/Button"
 
@@ -21,15 +20,16 @@ export default function AirportInput({
   onAirportSelect,
   hasError,
   clearInput,
+  airports,
 }: {
   onAirportSelect: (iataCode: string | null) => void
   hasError?: boolean
   clearInput?: boolean
+  airports: Airport[]
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [query, setQuery] = useState("")
-  const [airports, setAirports] = useState<Airport[]>([])
   const [suggestions, setSuggestions] = useState<Airport[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
@@ -40,7 +40,6 @@ export default function AirportInput({
 
   const restoredFromUrl = useRef(false)
 
-  // Clear input when requested
   useEffect(() => {
     if (clearInput) {
       setQuery("")
@@ -48,17 +47,6 @@ export default function AirportInput({
     }
   }, [clearInput, onAirportSelect])
 
-  // Load airport list
-  useEffect(() => {
-    const loadAirports = async () => {
-      const res = await fetch("/airports.json")
-      const data = await res.json()
-      setAirports(data)
-    }
-    loadAirports()
-  }, [])
-
-  // Restore from URL only once on initial load
   useEffect(() => {
     if (restoredFromUrl.current || airports.length === 0) return
 
@@ -74,7 +62,6 @@ export default function AirportInput({
     }
   }, [searchParams, airports, onAirportSelect])
 
-  // Handle clicks outside the suggestions
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -91,7 +78,6 @@ export default function AirportInput({
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  // Debounced search
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (query.length < 2) {
@@ -104,7 +90,7 @@ export default function AirportInput({
         (a) =>
           a.iata.toLowerCase().includes(lower) ||
           a.city.toLowerCase().includes(lower) ||
-          a.name.toLowerCase().includes(lower),
+          a.name.toLowerCase().includes(lower)
       )
 
       setSuggestions(filtered.slice(0, 10))
@@ -133,7 +119,6 @@ export default function AirportInput({
     router.replace(`?${params.toString()}`)
     onAirportSelect(null)
 
-    // Focus the input after clearing
     if (inputRef.current) {
       inputRef.current.focus()
     }

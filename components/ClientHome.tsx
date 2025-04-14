@@ -4,66 +4,124 @@ import { useState, useEffect } from "react"
 import dynamic from "next/dynamic"
 import { motion } from "framer-motion"
 import { Plane, Calendar, MapPin, Search } from "lucide-react"
-import { useTheme } from "@/components/ThemeContext"
+import { useTheme } from "@/components/theme/ThemeContext"
 import AirportInput from "./AirportInput"
 import DatePicker from "./DatePicker"
 import { Button } from "@/components/ui/Button"
 import { Card, CardContent } from "@/components/ui/card"
-// Remove the separator import if you don't have it yet
-// import { Separator } from "@/components/ui/separator"
 
 const Map = dynamic(() => import("@/components/Map"), { ssr: false })
 
-export default function ClientHome() {
+type Airport = {
+  iata: string
+  name: string
+  city: string
+  country: string
+  lat: number
+  lon: number
+}
+
+type Flight = {
+  destination: string
+  price: {
+    total: string
+  }
+}
+
+type EnrichedFlight = {
+  destination: string
+  price: string
+  coords: [number, number]
+  beerPrice?: number
+  totalPrice?: number
+  city?: string
+  country?: string
+}
+
+export default function ClientHome({
+  airports,
+  flights,
+  beerPrices,
+}: {
+  airports: Airport[]
+  flights: Flight[]
+  beerPrices: Record<string, number>
+}) {
   const [origin, setOrigin] = useState<string | null>(null)
   const [dates, setDates] = useState<{ from: string; to: string } | null>(null)
-  const [flightData, setFlightData] = useState<any[]>([])
+  const [enrichedFlights, setEnrichedFlights] = useState<EnrichedFlight[]>([])
   const [airportError, setAirportError] = useState(false)
   const [clearAirportInput, setClearAirportInput] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
   const [showResults, setShowResults] = useState(false)
 
   const { theme } = useTheme()
   const isDark = theme === "dark"
 
-  // Reset showResults when data changes
-  useEffect(() => {
-    if (flightData.length > 0) {
-      setShowResults(true)
-    }
-  }, [flightData])
+  const enrichFlights = () => {
+    if (!origin || !dates) return []
 
-  const handleApply = async (range: { from: string | null; to: string | null }) => {
-    if (!range.from || !range.to) {
-      setDates(null)
-      setFlightData([])
-      return
-    }
+    return flights.map((flight) => {
+      const match = airports.find((a) => a.iata === flight.destination)
+      const coords: [number, number] | null = match ? [match.lat, match.lon] : null
 
-    setDates({ from: range.from, to: range.to })
+      if (!coords) return null
 
+      const normalizedCity = match?.city?.toLowerCase().replace(/[^a-z]/gi, "").trim()
+      const beerPrice = normalizedCity ? beerPrices[normalizedCity] : undefined
+
+
+      const hotelPrice = 90
+      const flightPrice = parseFloat(flight.price?.total ?? "0")
+      const totalPrice = flightPrice + hotelPrice + (beerPrice ?? 0)
+
+      return {
+        destination: flight.destination,
+        price: flight.price?.total ?? "N/A",
+        coords,
+        beerPrice,
+        totalPrice,
+        city: match?.city,
+        country: match?.country,
+      } as EnrichedFlight
+    }).filter(Boolean) as EnrichedFlight[]
+  }
+
+
+
+  const handleApply = (range: { from: string | null; to: string | null }) => {
+    // Trigger airport validation if no origin is selected
     if (!origin) {
       setAirportError(true)
       return
     }
-
-    setAirportError(false)
-    setIsLoading(true)
-
-    try {
-      const res = await fetch(`/api/flights?origin=${origin}&start=${range.from}&end=${range.to}`)
-      const json = await res.json()
-
-      if (!res.ok) throw new Error(json.error || "Something went wrong")
-
-      setFlightData(json.data)
-    } catch (err) {
-      console.error("Flight fetch failed:", err)
-      alert("Failed to fetch flight data. Please try again.")
-    } finally {
-      setIsLoading(false)
+  
+    // Basic date validation
+    if (!range.from || !range.to) {
+      setDates(null)
+      setEnrichedFlights([])
+      setShowResults(false)
+      return
     }
+  
+    // Clear error if validation passed
+    setAirportError(false)
+    setDates({ from: range.from, to: range.to })
   }
+  
+
+  useEffect(() => {
+    if (!dates || !origin) return
+
+    const timeout = setTimeout(() => {
+      const enriched = enrichFlights()
+      setEnrichedFlights(enriched)
+      setShowResults(true)
+      setAirportError(false)
+    }, 100)
+
+    return () => clearTimeout(timeout)
+  }, [dates, origin])
+
 
   return (
     <div className={`min-h-screen transition-colors ${isDark ? "bg-zinc-900" : "bg-gray-50"}`}>
@@ -83,7 +141,6 @@ export default function ClientHome() {
         </motion.div>
 
         <div className="relative flex flex-col lg:flex-row gap-6 lg:gap-8">
-          {/* Search Panel */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -106,6 +163,7 @@ export default function ClientHome() {
                       </div>
                     </label>
                     <AirportInput
+                      airports={airports}
                       onAirportSelect={(iata) => {
                         setOrigin(iata || null)
                         setAirportError(false)
@@ -116,7 +174,6 @@ export default function ClientHome() {
                     />
                   </div>
 
-                  {/* Replace Separator with a simple div for now */}
                   <div className={`h-px w-full ${isDark ? "bg-zinc-700" : "bg-gray-200"}`}></div>
 
                   <div className="space-y-2">
@@ -129,58 +186,39 @@ export default function ClientHome() {
                     <DatePicker
                       onDateRangeApply={handleApply}
                       onClearAirport={() => {
-                        setFlightData([])
-                        setOrigin(null)
                         setClearAirportInput(true)
                         setShowResults(false)
+                        setEnrichedFlights([])
                       }}
                     />
                   </div>
 
-                  <Button
-                    className="w-full gap-2"
-                    disabled={!origin || !dates || isLoading}
-                    onClick={() => dates && handleApply(dates)}
-                  >
-                    {isLoading ? (
-                      <>
-                        <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                        Searching...
-                      </>
-                    ) : (
-                      <>
-                        <Search className="h-4 w-4" />
-                        Find Flights
-                      </>
-                    )}
-                  </Button>
+
                 </div>
               </CardContent>
             </Card>
 
-            {showResults && flightData.length > 0 && (
+            {showResults && enrichedFlights.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
                 className={`mt-4 p-4 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-white text-gray-800"} shadow-md`}
               >
-                <p className="font-medium">Found {flightData.length} destinations</p>
+                <p className="font-medium">Found {enrichedFlights.length} destinations</p>
                 <p className="text-sm mt-1 opacity-80">Explore the map to see prices and details</p>
               </motion.div>
             )}
           </motion.div>
 
-          {/* Map */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
             className="relative z-0 flex-grow h-[70vh] lg:h-[80vh] rounded-lg overflow-hidden shadow-lg border"
           >
-            <Map flightData={flightData} />
+            <Map flightData={enrichedFlights} />
           </motion.div>
-
         </div>
       </div>
     </div>
