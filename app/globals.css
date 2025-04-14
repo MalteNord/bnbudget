@@ -60,32 +60,6 @@
     @apply bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100;
   }
 }
-
-/* Day Picker Styles for Dark Mode */
-.rdp-dark .rdp-day_selected:not([disabled]) {
-  background-color: #3b82f6;
-  color: white;
-}
-
-.rdp-dark .rdp-day_selected:hover:not([disabled]) {
-  background-color: #3b82f6;
-  color: white;
-}
-
-.rdp-dark .rdp-day_range_middle {
-  background-color: #334155;
-}
-
-.rdp-dark .rdp-day_today {
-  background-color: #334155;
-  color: white;
-}
-
-.rdp-dark .rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
-  background-color: #334155;
-}
-
-/* Add any additional global styles here */
 /* Leaflet popup theme overrides */
 .leaflet-popup-content-wrapper {
   transition: background-color 0.3s ease, color 0.3s ease;

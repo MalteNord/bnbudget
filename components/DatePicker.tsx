@@ -93,10 +93,7 @@ export default function DatePicker({
       <Button
         variant="outline"
         onClick={() => setIsCalendarOpen(!isCalendarOpen)}
-        className={`w-full justify-start text-left font-normal h-auto py-2.5 px-3 ${isDark
-          ? "bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
-          : "bg-white border-gray-200 hover:bg-gray-50"
-          } ${range?.from ? "text-foreground" : "text-muted-foreground"}`}
+        className={`w-full justify-start text-left font-normal h-auto py-2.5 px-3 ${range?.from ? "text-foreground" : "text-muted-foreground"}`}
       >
         <Calendar className="mr-2 h-4 w-4" />
         <span>{formatDateRange()}</span>
@@ -111,7 +108,7 @@ export default function DatePicker({
             transition={{ duration: 0.15 }}
             className="absolute z-50 mt-1 w-full"
           >
-            <Card className={`p-3 shadow-lg ${isDark ? "bg-zinc-800 border-zinc-700" : "bg-white border-gray-200"}`}>
+            <Card className={`p-3 shadow-lg ${isDark ? "bg-zinc-800 border-zinc-700" : "bg-gray-100 border-gray-300"}`}>
               <DayPicker
                 mode="range"
                 selected={range}
@@ -135,9 +132,9 @@ export default function DatePicker({
                   head_cell: `text-muted-foreground rounded-md w-9 font-normal text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`,
                   row: "flex w-full mt-2",
                   cell: "h-9 w-9 text-center text-sm relative [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-                  day: `h-9 w-9 p-0 font-normal rounded-md text-white hover:bg-zinc-700`,
+                  day: `h-9 w-9 p-0 font-normal rounded-md text-white hover:bg-zinc-400`,
                   day_button: `w-full h-full flex items-center justify-center rounded-md transition-colors
-                    ${isDark ? "hover:bg-zinc-700 text-white" : "hover:bg-zinc-700 text-gray-900"}`,
+                    ${isDark ? "hover:bg-zinc-700 text-white" : "hover:bg-zinc-400 text-gray-900"}`,
                   day_selected: `bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground`,
                   day_today: `${isDark ? "bg-zinc-700 text-white" : "bg-gray-100 text-gray-900"}`,
                   day_outside: "text-muted-foreground opacity-50",
