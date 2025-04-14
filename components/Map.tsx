@@ -1,4 +1,3 @@
-// Updated Map.tsx to remove data fetching and expect enriched flights from server
 "use client"
 
 import { useEffect, useRef } from "react"
@@ -6,7 +5,9 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useTheme } from "@/components/theme/ThemeContext"
-import { Plane, Beer, Hotel } from "lucide-react"
+import { Plane, Beer, Hotel, ExternalLink } from "lucide-react"
+import { Button } from "@/components/ui/Button"
+import Link from "next/link"
 
 type EnrichedFlight = {
   destination: string
@@ -18,6 +19,7 @@ type EnrichedFlight = {
   country?: string
 }
 
+// Custom marker component
 function PriceMarker({ flight }: { flight: EnrichedFlight }) {
   const { theme } = useTheme()
   const isDark = theme === "dark"
@@ -66,6 +68,12 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
       iconAnchor: [30, 14],
     })
 
+  // Get destination slug for details page
+  const getDestinationSlug = () => {
+    if (!flight.city) return ""
+    return flight.city.toLowerCase().replace(/\s+/g, "-")
+  }
+
   return (
     <Marker position={flight.coords} icon={createPriceIcon()} ref={markerRef}>
       <Popup className={isDark ? "dark-popup" : "light-popup"}>
@@ -111,15 +119,15 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
             </div>
           </div>
 
-          <div className="mt-2 text-xs">
-            <a
-              href="https://www.travelpayouts.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`text-blue-500 hover:underline ${isDark ? "text-blue-400" : "text-blue-600"}`}
-            >
-              Details →
-            </a>
+          <div className="mt-3 flex justify-between items-center">
+
+            {getDestinationSlug() && (
+              <Link href={`/details/${getDestinationSlug()}`}>
+                <Button size="sm" className="text-xs py-1 h-7">
+                  View Details
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       </Popup>
@@ -127,6 +135,7 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
   )
 }
 
+// Map component that updates when flights change
 function MapContent({ flights }: { flights: EnrichedFlight[] }) {
   const map = useMap()
 
@@ -178,7 +187,10 @@ export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
         className="w-full h-full"
         minZoom={2}
         maxZoom={10}
-        maxBounds={[[-85, -180], [85, 180]]}
+        maxBounds={[
+          [-85, -180],
+          [85, 180],
+        ]}
         maxBoundsViscosity={1.0}
         ref={mapRef}
       >
@@ -194,8 +206,12 @@ export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
       </MapContainer>
 
       {flightData.length === 0 && (
-        <div className={`absolute inset-0 flex items-center justify-center ${isDark ? "bg-zinc-900/50" : "bg-gray-100/50"}`}>
-          <div className={`text-center p-6 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-white text-gray-800"} shadow-lg`}>
+        <div
+          className={`absolute inset-0 flex items-center justify-center ${isDark ? "bg-zinc-900/50" : "bg-gray-100/50"}`}
+        >
+          <div
+            className={`text-center p-6 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-white text-gray-800"} shadow-lg`}
+          >
             <Plane className={`h-12 w-12 mx-auto mb-4 ${isDark ? "text-blue-400" : "text-blue-600"}`} />
             <h3 className="text-xl font-bold mb-2">No Flights Selected</h3>
             <p className={`${isDark ? "text-gray-300" : "text-gray-600"}`}>
