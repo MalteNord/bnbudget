@@ -118,7 +118,7 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
               rel="noopener noreferrer"
               className={`text-blue-500 hover:underline ${isDark ? "text-blue-400" : "text-blue-600"}`}
             >
-              Book now →
+              Details →
             </a>
           </div>
         </div>
@@ -184,7 +184,6 @@ export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
       >
         <TileLayer
           url={tileLayerUrl}
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
 
         {flightData.map((flight, index) => (
