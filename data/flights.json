@@ -37,6 +37,12 @@
     },
     {
       "origin": "ARN",
+      "destination": "CIA",
+      "price": { "total": "174" },
+      "dates": { "start": "2025-04-20", "end": "2025-04-26" }
+    },
+    {
+      "origin": "ARN",
       "destination": "MXP",
       "price": { "total": "140" },
       "dates": { "start": "2025-04-20", "end": "2025-04-26" }
