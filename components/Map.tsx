@@ -124,13 +124,12 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
               <Link href={`/details/${getDestinationSlug()}`}>
                 <Button
                   size="nopadding"
-                  className="text-xs py-1 h-7 inline-flex items-center gap-1 group"
+                  className="text-xs py-1 h-7 inline-flex items-center gap-1 group cursor-pointer"
                 >
                   View Details
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Button>
               </Link>
-
             )}
           </div>
         </div>
