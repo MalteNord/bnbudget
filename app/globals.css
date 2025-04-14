@@ -60,6 +60,40 @@
     @apply bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100;
   }
 }
+/* Leaflet popup theme overrides */
+.leaflet-popup-content-wrapper {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
 
+.leaflet-popup-tip {
+  transition: background-color 0.3s ease;
+}
 
+/* Dark mode (already exists in your code, shown for completeness) */
+.dark-popup .leaflet-popup-content-wrapper {
+  background-color: #1e293b; /* slate-800 */
+  color: white;
+}
+
+.dark-popup .leaflet-popup-tip {
+  background-color: #1e293b;
+}
+
+/* Light mode */
+.light-popup .leaflet-popup-content-wrapper {
+  background-color: #f3f4f6; /* gray-100 */
+  color: #1f2937; /* gray-800 */
+}
+
+.light-popup .leaflet-popup-tip {
+  background-color: #f3f4f6;
+}
+.dark-popup .leaflet-popup-content-wrapper {
+  background-color: #27272a; /* Tailwind bg-zinc-800 */
+  color: #f4f4f5;            /* Tailwind text-zinc-100 */
+}
+
+.dark-popup .leaflet-popup-tip {
+  background-color: #27272a;
+}
 

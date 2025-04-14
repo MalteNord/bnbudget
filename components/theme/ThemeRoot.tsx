@@ -14,7 +14,7 @@ export default function ThemeRoot({ children }: { children: React.ReactNode }) {
       <body
         className={`font-sans min-h-screen flex flex-col transition-colors duration-200 ${theme === "dark"
           ? "bg-zinc-900 text-zinc-100"
-          : "bg-gray-50 text-zinc-900"
+          : "bg-gray-100 text-zinc-900"
           }`}
       >
         <Header />

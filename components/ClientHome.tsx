@@ -124,7 +124,7 @@ export default function ClientHome({
 
 
   return (
-    <div className={`min-h-screen transition-colors ${isDark ? "bg-zinc-900" : "bg-gray-50"}`}>
+    <div className={`min-h-screen transition-colors`}>
       <div className="container mx-auto px-4 py-8">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -147,7 +147,7 @@ export default function ClientHome({
             transition={{ duration: 0.5, delay: 0.2 }}
             className="w-full lg:w-[380px] flex-shrink-0"
           >
-            <Card className={`${isDark ? "bg-zinc-800 border-zinc-700" : "bg-white"} shadow-lg`}>
+            <Card className={`${isDark ? "bg-zinc-800 border-zinc-700" : "bg-gray-100"} shadow-lg`}>
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-6">
                   <Plane className={`h-5 w-5 ${isDark ? "text-blue-400" : "text-blue-600"}`} />
@@ -203,7 +203,7 @@ export default function ClientHome({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className={`mt-4 p-4 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-white text-gray-800"} shadow-md`}
+                className={`mt-4 p-4 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-gray-100 text-gray-800"} shadow-xl`}
               >
                 <p className="font-medium">Found {enrichedFlights.length} destinations</p>
                 <p className="text-sm mt-1 opacity-80">Explore the map to see prices and details</p>

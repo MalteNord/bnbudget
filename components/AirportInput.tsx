@@ -127,7 +127,7 @@ export default function AirportInput({
   return (
     <div className="relative w-full">
       <div className="relative">
-        <div className={`absolute left-3 top-1/2 -translate-y-1/2 ${isDark ? "text-gray-400" : "text-gray-500"}`}>
+        <div className={`absolute left-3 top-1/2 -translate-y-1/2`}>
           <Search className="h-4 w-4" />
         </div>
 
@@ -152,7 +152,7 @@ export default function AirportInput({
               ? "border-red-500 focus-visible:ring-red-500"
               : isDark
                 ? "border-zinc-700 bg-zinc-800 text-white placeholder:text-gray-400"
-                : "border-gray-200 text-gray-900 placeholder:text-gray-500"
+                : "border-gray-700 text-gray-900 placeholder:text-gray-700"
             }`}
         />
 
@@ -187,7 +187,7 @@ export default function AirportInput({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.15 }}
-            className={`absolute z-50 w-full mt-1 max-h-60 overflow-auto rounded-md border shadow-lg ${isDark ? "bg-zinc-800 border-zinc-700 text-white" : "bg-white border-gray-200 text-gray-900"
+            className={`absolute z-50 w-full mt-1 max-h-60 overflow-auto rounded-md border shadow-lg ${isDark ? "bg-zinc-800 border-zinc-700 text-white" : "bg-gray-100 border-gray-400 text-gray-900"
               }`}
           >
             {suggestions.map((airport) => (

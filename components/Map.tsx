@@ -76,8 +76,8 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
 
   return (
     <Marker position={flight.coords} icon={createPriceIcon()} ref={markerRef}>
-      <Popup className={isDark ? "dark-popup" : "light-popup"}>
-        <div className={`p-2 rounded text-sm ${isDark ? "bg-slate-800 text-white" : "bg-white text-gray-800"}`}>
+      <Popup key={theme} className={isDark ? "dark-popup" : "light-popup"}>
+        <div className={`p-2 rounded text-sm ${isDark ? "bg-slate-800 text-white" : "bg-gray-100 text-gray-800"}`}>
           <div className="font-bold text-base mb-1 flex items-center">
             <span className="mr-1.5 text-blue-500">
               <Plane className="h-4 w-4 inline" />
@@ -163,7 +163,7 @@ export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
       style.textContent = `
         .dark-popup .leaflet-popup-content-wrapper {
           background-color: #1e293b;
-          color: white;
+          color: gray-100;
         }
         .dark-popup .leaflet-popup-tip {
           background-color: #1e293b;

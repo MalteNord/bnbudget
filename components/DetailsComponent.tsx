@@ -432,7 +432,7 @@ export default function DetailsComponent() {
 
       {/* Trip summary */}
       <div className="mb-8">
-        <div className={`p-4 rounded-lg ${isDark ? "bg-zinc-800" : "bg-blue-50"} mb-4`}>
+        <div className={`p-4 rounded-lg ${isDark ? "bg-zinc-800" : "bg-gray-50 shadow-xl"} mb-4`}>
           <h2 className="text-xl font-bold mb-2">Trip Summary</h2>
           <div className="flex flex-wrap justify-between items-center">
             <div className="flex items-center mb-2 md:mb-0">
@@ -458,7 +458,7 @@ export default function DetailsComponent() {
       {/* Selected flight and hotel */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
         {/* Selected flight */}
-        <Card className={isDark ? "bg-zinc-800 border-zinc-700" : "bg-white"}>
+        <Card className={isDark ? "bg-zinc-800 border-zinc-700" : "bg-gray-50"}>
           <CardContent className="p-6">
             <div className="flex justify-between items-start mb-4">
               <h2 className="text-xl font-bold flex items-center">
@@ -493,7 +493,7 @@ export default function DetailsComponent() {
               <div className="flex-1 mx-4 px-4">
                 <div className="relative flex items-center justify-center">
                   <div className="border-t border-gray-300 dark:border-gray-600 w-full"></div>
-                  <div className="absolute bg-white dark:bg-zinc-800 px-2 text-xs text-gray-500 dark:text-gray-400">
+                  <div className="absolute bg-gray-50 dark:bg-zinc-800 px-2 text-xs text-gray-500 dark:text-gray-400">
                     {flights.selected.duration}
                   </div>
                 </div>
@@ -518,7 +518,7 @@ export default function DetailsComponent() {
         </Card>
 
         {/* Selected hotel */}
-        <Card className={isDark ? "bg-zinc-800 border-zinc-700" : "bg-white"}>
+        <Card className={isDark ? "bg-zinc-800 border-zinc-700" : "bg-gray-50"}>
           <CardContent className="p-6">
             <div className="flex justify-between items-start mb-4">
               <h2 className="text-xl font-bold flex items-center">
@@ -564,7 +564,7 @@ export default function DetailsComponent() {
               {hotels.selected.amenities.map((amenity: string, index: number) => (
                 <span
                   key={index}
-                  className={`text-xs px-2 py-1 rounded-full ${isDark ? "bg-zinc-700 text-zinc-300" : "bg-gray-100 text-gray-800"}`}
+                  className={`text-xs px-2 py-1 rounded-full ${isDark ? "bg-zinc-700 text-zinc-300" : "bg-gray-50 text-gray-800"}`}
                 >
                   {amenity}
                 </span>
@@ -587,7 +587,7 @@ export default function DetailsComponent() {
           {flights.alternatives.map((flight: any, index: number) => (
             <Card
               key={index}
-              className={`${isDark ? "bg-zinc-800 border-zinc-700" : "bg-white"} hover:shadow-md transition-shadow`}
+              className={`${isDark ? "bg-zinc-800 border-zinc-700" : "bg-gray-50"} hover:shadow-md transition-shadow`}
             >
               <CardContent className="p-4">
                 <div className="flex justify-between items-start mb-3">
@@ -661,7 +661,7 @@ export default function DetailsComponent() {
           {hotels.alternatives.map((hotel: any, index: number) => (
             <Card
               key={index}
-              className={`${isDark ? "bg-zinc-800 border-zinc-700" : "bg-white"} hover:shadow-md transition-shadow`}
+              className={`${isDark ? "bg-zinc-800 border-zinc-700" : "bg-gray-50"} hover:shadow-md transition-shadow`}
             >
               <CardContent className="p-0">
                 <div className="relative">
@@ -700,7 +700,7 @@ export default function DetailsComponent() {
                     {hotel.amenities.slice(0, 3).map((amenity: string, i: number) => (
                       <span
                         key={i}
-                        className={`text-xs px-2 py-1 rounded-full ${isDark ? "bg-zinc-700 text-zinc-300" : "bg-gray-100 text-gray-800"}`}
+                        className={`text-xs px-2 py-1 rounded-full ${isDark ? "bg-zinc-700 text-zinc-300" : "bg-gray-50 text-gray-800"}`}
                       >
                         {amenity}
                       </span>
