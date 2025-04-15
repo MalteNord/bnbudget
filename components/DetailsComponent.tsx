@@ -394,8 +394,8 @@ export default function DetailsComponent() {
 
   if (!city || !flights || !hotels) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <p>Loading destination details...</p>
+      <div className="container flex justify-center mt-64 mx-auto px-4 py-8 text-center">
+        <div className="h-16 w-16 border-2 border-current border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
