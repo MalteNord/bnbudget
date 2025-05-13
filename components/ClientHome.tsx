@@ -1,152 +1,76 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import dynamic from "next/dynamic"
-import { motion } from "framer-motion"
-import { Plane, Calendar, MapPin, Search } from "lucide-react"
-import { useTheme } from "@/components/theme/ThemeContext"
-import AirportInput from "./AirportInput"
-import DatePicker from "./DatePicker"
-import { Card, CardContent } from "@/components/ui/card"
+import { useTransition, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { motion } from "framer-motion";
+import { Plane, Calendar, MapPin } from "lucide-react";
+import { useTheme } from "@/components/theme/ThemeContext";
+import AirportInput from "./AirportInput";
+import DatePicker from "./DatePicker";
+import { Card, CardContent } from "@/components/ui/card";
+import { useRouter } from "next/navigation";
+// Export types for use in app/page.tsx
+export type Airport = {
+  iata: string;
+  city: string;
+  country: string;
+  lat: number;
+  lon: number;
+  name: string;
+};
 
-const Map = dynamic(() => import("@/components/Map"), { ssr: false })
+export type EnrichedFlight = {
+  destination: string;
+  price: string;
+  coords: [number, number];
+  beerPrice?: number;
+  hotelPrice?: number;
+  totalPrice?: number;
+  city?: string;
+  country?: string;
+};
 
-type Airport = {
-  iata: string
-  name: string
-  city: string
-  country: string
-  lat: number
-  lon: number
-}
-type FlightOffer = { destination: string; price: { total: string } };
-type Flight = {
-  destination: string
-  price: {
-    total: string
-  }
-}
-
-type EnrichedFlight = {
-  destination: string
-  price: string
-  coords: [number, number]
-  beerPrice?: number
-  totalPrice?: number
-  city?: string
-  country?: string
-}
+const Map = dynamic(() => import("@/components/Map"), { ssr: false });
 
 export default function ClientHome({
   airports,
   beerPrices,
+  initialFlights,
+  initialOrigin,
+  initialDates,
 }: {
-  airports: Airport[]
-  beerPrices: Record<string, number>
+  airports: Airport[];
+  beerPrices: Record<string, number>;
+  initialFlights: EnrichedFlight[];
+  initialOrigin: string | null;
+  initialDates: { from: string; to: string } | null;
 }) {
-  const [origin, setOrigin] = useState<string | null>(null)
-  const [dates, setDates] = useState<{ from: string; to: string } | null>(null)
-  const [enrichedFlights, setEnrichedFlights] = useState<EnrichedFlight[]>([])
-  const [airportError, setAirportError] = useState(false)
-  const [clearAirportInput, setClearAirportInput] = useState(false)
-  const [showResults, setShowResults] = useState(false)
-  const [flights, setFlights] = useState<FlightOffer[]>([]);
+  const [origin, setOrigin] = useState<string | null>(initialOrigin);
+  const [showResults, setShowResults] = useState(initialFlights.length > 0);
+  const [loading, setLoading] = useState(false);
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
-  const { theme } = useTheme()
-  const isDark = theme === "dark"
-
-  // whenever user picks origin + dates, call your API route
-  useEffect(() => {
-    if (!origin || !dates) return;
-
-    const { from, to } = dates;
-    fetch(`/api/flights?origin=${origin}&from=${from}&to=${to}`)
-      .then(async (res) => {
-        // if Amadeus returned an error status, log and bail
-        if (!res.ok) {
-          const text = await res.text();
-          console.error("Flights API error:", res.status, text);
-          setFlights([]);                // clear out any old data
-          return;
-        }
-        // if there's nothing in the body, bail
-        const bodyText = await res.text();
-        if (!bodyText) {
-          console.warn("Flights API returned an empty body");
-          setFlights([]);
-          return;
-        }
-        // parse JSON, catch parse errors
-        try {
-          const data = JSON.parse(bodyText);
-          setFlights(Array.isArray(data.flights) ? data.flights : []);
-        } catch (err) {
-          console.error("Could not parse flights JSON:", err, bodyText);
-          setFlights([]);
-        }
-      })
-      .catch((err) => {
-        console.error("Network error fetching flights:", err);
-        setFlights([]);
-      });
-  }, [origin, dates]);
-
-  // once raw flights arrive, run your existing enrichFlights logic
-  useEffect(() => {
-    if (flights.length === 0) return;
-    const enriched = flights
-      .map((f) => {
-        const match = airports.find((a) => a.iata === f.destination);
-        if (!match) return null;
-        const coords: [number, number] = [match.lat, match.lon];
-        const normalizedCity = match.city
-          .toLowerCase()
-          .replace(/[^a-z]/gi, "")
-          .trim();
-        const beerPrice = beerPrices[normalizedCity];
-        const flightPrice = parseFloat(f.price.total);
-        const hotelPrice = 90; // leave for now or swap in real hotel API
-        const totalPrice = flightPrice + hotelPrice + (beerPrice ?? 0);
-        return {
-          destination: f.destination,
-          price: f.price.total,
-          coords,
-          beerPrice,
-          totalPrice,
-          city: match.city,
-          country: match.country,
-        };
-      })
-      .filter(Boolean) as EnrichedFlight[];
-
-    setEnrichedFlights(enriched);
-  }, [flights, airports, beerPrices]);
-
-
-
-  const handleApply = (range: { from: string | null; to: string | null }) => {
-    // Trigger airport validation if no origin is selected
+  const handleApply = (range: { from: string; to: string }) => {
     if (!origin) {
-      setAirportError(true)
-      return
+      alert("Please select a departure airport.");
+      return;
     }
+    const params = new URLSearchParams({
+      origin,
+      from: range.from,
+      to: range.to,
+    });
 
-    // Basic date validation
-    if (!range.from || !range.to) {
-      setDates(null)
-      setEnrichedFlights([])
-      setShowResults(false)
-      return
-    }
-
-    // Clear error if validation passed
-    setAirportError(false)
-    setDates({ from: range.from, to: range.to })
-  }
-
+    startTransition(() => {
+      router.push(`/?${params.toString()}`);
+    });
+  };
 
   return (
-    <div className={`min-h-screen transition-colors`}>
+    <div className="min-h-screen transition-colors">
       <div className="container mx-auto px-4 py-8">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -173,7 +97,9 @@ export default function ClientHome({
               <CardContent className="p-6">
                 <div className="flex items-center gap-2 mb-6">
                   <Plane className={`h-5 w-5 ${isDark ? "text-blue-400" : "text-blue-600"}`} />
-                  <h2 className={`text-xl font-semibold ${isDark ? "text-white" : "text-gray-800"}`}>Search Flights</h2>
+                  <h2 className={`text-xl font-semibold ${isDark ? "text-white" : "text-gray-800"}`}>
+                    Search Flights
+                  </h2>
                 </div>
 
                 <div className="space-y-6">
@@ -186,17 +112,11 @@ export default function ClientHome({
                     </label>
                     <AirportInput
                       airports={airports}
-                      onAirportSelect={(iata) => {
-                        setOrigin(iata || null)
-                        setAirportError(false)
-                        setClearAirportInput(false)
-                      }}
-                      hasError={airportError}
-                      clearInput={clearAirportInput}
+                      onAirportSelect={(iata) => setOrigin(iata || null)}
                     />
                   </div>
 
-                  <div className={`h-px w-full ${isDark ? "bg-zinc-700" : "bg-gray-200"}`}></div>
+                  <div className={`h-px w-full ${isDark ? "bg-zinc-700" : "bg-gray-200"}`} />
 
                   <div className="space-y-2">
                     <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>
@@ -205,29 +125,20 @@ export default function ClientHome({
                         Travel Dates
                       </div>
                     </label>
-                    <DatePicker
-                      onDateRangeApply={handleApply}
-                      onClearAirport={() => {
-                        setClearAirportInput(true)
-                        setShowResults(false)
-                        setEnrichedFlights([])
-                      }}
-                    />
+                    <DatePicker onDateRangeApply={handleApply} />
                   </div>
-
-
                 </div>
               </CardContent>
             </Card>
 
-            {showResults && enrichedFlights.length > 0 && (
+            {showResults && initialFlights.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
                 className={`mt-4 p-4 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-gray-100 text-gray-800"} shadow-xl`}
               >
-                <p className="font-medium">Found {enrichedFlights.length} destinations</p>
+                <p className="font-medium">Found {initialFlights.length} destinations</p>
                 <p className="text-sm mt-1 opacity-80">Explore the map to see prices and details</p>
               </motion.div>
             )}
@@ -239,10 +150,16 @@ export default function ClientHome({
             transition={{ duration: 0.5, delay: 0.4 }}
             className="relative z-0 flex-grow h-[70vh] lg:h-[80vh] rounded-lg overflow-hidden shadow-lg border"
           >
-            <Map flightData={enrichedFlights} />
+            <Map flightData={initialFlights} loading={isPending} />
+            {isPending && (
+              <div className="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-black/50 z-10">
+                <div className="w-12 h-12 border-4 border-current border-t-transparent rounded-full animate-spin" />
+              </div>
+            )}
+
           </motion.div>
         </div>
       </div>
     </div>
-  )
+  );
 }
