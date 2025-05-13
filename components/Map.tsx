@@ -1,49 +1,49 @@
-"use client"
+"use client";
 
-import { useEffect, useRef } from "react"
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet"
-import L from "leaflet"
-import "leaflet/dist/leaflet.css"
-import { useTheme } from "@/components/theme/ThemeContext"
-import { Plane, Beer, Hotel, ExternalLink, ArrowRight } from "lucide-react"
-import { Button } from "@/components/ui/Button"
-import Link from "next/link"
+import { useEffect, useRef } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { useTheme } from "@/components/theme/ThemeContext";
+import { Plane, Beer, Hotel, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import Link from "next/link";
 
 type EnrichedFlight = {
-  destination: string
-  price: string
-  coords: [number, number]
-  beerPrice?: number
-  totalPrice?: number
-  city?: string
-  country?: string
-}
+  destination: string;
+  price: string;
+  coords: [number, number];
+  beerPrice?: number;
+  hotelPrice?: number;
+  totalPrice?: number;
+  city?: string;
+  country?: string;
+};
 
-// Custom marker component
 function PriceMarker({ flight }: { flight: EnrichedFlight }) {
-  const { theme } = useTheme()
-  const isDark = theme === "dark"
-  const map = useMap()
-  const markerRef = useRef<L.Marker>(null)
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  const map = useMap();
+  const markerRef = useRef<L.Marker>(null);
 
   useEffect(() => {
-    const marker = markerRef.current
-    if (!marker) return
+    const marker = markerRef.current;
+    if (!marker) return;
 
     marker.on("click", () => {
       map.flyTo(flight.coords, 5, {
         animate: true,
         duration: 1,
-      })
-    })
+      });
+    });
 
-    const popup = marker.getPopup()
+    const popup = marker.getPopup();
     if (popup && marker.isPopupOpen()) {
-      popup.remove()
-      popup.addTo(map)
-      marker.openPopup()
+      popup.remove();
+      popup.addTo(map);
+      marker.openPopup();
     }
-  }, [theme, flight.coords, map])
+  }, [theme, flight.coords, map]);
 
   const createPriceIcon = () =>
     L.divIcon({
@@ -66,13 +66,12 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
       className: "",
       iconSize: [60, 28],
       iconAnchor: [30, 14],
-    })
+    });
 
-  // Get destination slug for details page
   const getDestinationSlug = () => {
-    if (!flight.city) return ""
-    return flight.city.toLowerCase().replace(/\s+/g, "-")
-  }
+    if (!flight.city) return "";
+    return flight.city.toLowerCase().replace(/\s+/g, "-");
+  };
 
   return (
     <Marker position={flight.coords} icon={createPriceIcon()} ref={markerRef}>
@@ -100,7 +99,7 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
                 <Hotel className="h-3.5 w-3.5 mr-1.5 opacity-70" />
                 <span>Hotel:</span>
               </div>
-              <span className="font-medium">$90 USD</span>
+              <span className="font-medium">${flight.hotelPrice?.toFixed(0) || "N/A"} USD</span>
             </div>
 
             <div className="flex items-center justify-between">
@@ -135,31 +134,30 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
         </div>
       </Popup>
     </Marker>
-  )
+  );
 }
 
-// Map component that updates when flights change
 function MapContent({ flights }: { flights: EnrichedFlight[] }) {
-  const map = useMap()
+  const map = useMap();
 
   useEffect(() => {
     if (flights.length > 0) {
-      const bounds = L.latLngBounds(flights.map((f) => f.coords))
-      map.fitBounds(bounds, { padding: [50, 50] })
+      const bounds = L.latLngBounds(flights.map((f) => f.coords));
+      map.fitBounds(bounds, { padding: [50, 50] });
     }
-  }, [flights, map])
+  }, [flights, map]);
 
-  return null
+  return null;
 }
 
-export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
-  const { theme } = useTheme()
-  const isDark = theme === "dark"
-  const mapRef = useRef<L.Map>(null)
+export default function Map({ flightData, loading }: { flightData: EnrichedFlight[]; loading?: boolean; }) {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  const mapRef = useRef<L.Map>(null);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
-      const style = document.createElement("style")
+      const style = document.createElement("style");
       style.textContent = `
         .dark-popup .leaflet-popup-content-wrapper {
           background-color: #1e293b;
@@ -168,18 +166,18 @@ export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
         .dark-popup .leaflet-popup-tip {
           background-color: #1e293b;
         }
-      `
-      document.head.appendChild(style)
+      `;
+      document.head.appendChild(style);
 
       return () => {
-        document.head.removeChild(style)
-      }
+        document.head.removeChild(style);
+      };
     }
-  }, [])
+  }, []);
 
   const tileLayerUrl = isDark
     ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+    : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
 
   return (
     <div className="w-full h-full relative">
@@ -197,9 +195,7 @@ export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
         maxBoundsViscosity={1.0}
         ref={mapRef}
       >
-        <TileLayer
-          url={tileLayerUrl}
-        />
+        <TileLayer url={tileLayerUrl} />
 
         {flightData.map((flight, index) => (
           <PriceMarker key={index} flight={flight} />
@@ -207,6 +203,12 @@ export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
 
         <MapContent flights={flightData} />
       </MapContainer>
+      {loading && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/70 dark:bg-black/60">
+          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      )}
+
 
       {flightData.length === 0 && (
         <div
@@ -224,5 +226,5 @@ export default function Map({ flightData }: { flightData: EnrichedFlight[] }) {
         </div>
       )}
     </div>
-  )
+  );
 }

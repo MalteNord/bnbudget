@@ -1,21 +1,22 @@
-const AMADEUS_API_KEY = process.env.AMADEUS_API_KEY;
-const AMADEUS_API_SECRET = process.env.AMADEUS_API_SECRET;
+// lib/amadeus.ts
+const TOKEN_URL = "https://api.amadeus.com/v1/security/oauth2/token";
 
 export async function getAmadeusAccessToken(): Promise<string> {
-  const res = await fetch("https://api.amadeus.com/v1/security/oauth2/token", {
+  const res = await fetch(TOKEN_URL, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: AMADEUS_API_KEY!,
-      client_secret: AMADEUS_API_SECRET!,
+      grant_type:    "client_credentials",
+      client_id:     process.env.AMADEUS_API_KEY!,
+      client_secret: process.env.AMADEUS_API_SECRET!,
     }),
   });
-  
-  if (!res.ok) throw new Error("Failed to fetch Amadeus token");
 
-  const data = await res.json();
-  return data.access_token;
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Amadeus token error ${res.status}: ${text}`);
+  }
+
+  const { access_token } = await res.json();
+  return access_token;
 }
