@@ -7,7 +7,6 @@ import { Plane, Calendar, MapPin, Search } from "lucide-react"
 import { useTheme } from "@/components/theme/ThemeContext"
 import AirportInput from "./AirportInput"
 import DatePicker from "./DatePicker"
-import { Button } from "@/components/ui/Button"
 import { Card, CardContent } from "@/components/ui/card"
 
 const Map = dynamic(() => import("@/components/Map"), { ssr: false })
@@ -20,7 +19,7 @@ type Airport = {
   lat: number
   lon: number
 }
-
+type FlightOffer = { destination: string; price: { total: string } };
 type Flight = {
   destination: string
   price: {
@@ -40,11 +39,9 @@ type EnrichedFlight = {
 
 export default function ClientHome({
   airports,
-  flights,
   beerPrices,
 }: {
   airports: Airport[]
-  flights: Flight[]
   beerPrices: Record<string, number>
 }) {
   const [origin, setOrigin] = useState<string | null>(null)
@@ -53,38 +50,77 @@ export default function ClientHome({
   const [airportError, setAirportError] = useState(false)
   const [clearAirportInput, setClearAirportInput] = useState(false)
   const [showResults, setShowResults] = useState(false)
+  const [flights, setFlights] = useState<FlightOffer[]>([]);
 
   const { theme } = useTheme()
   const isDark = theme === "dark"
 
-  const enrichFlights = () => {
-    if (!origin || !dates) return []
+  // whenever user picks origin + dates, call your API route
+  useEffect(() => {
+    if (!origin || !dates) return;
 
-    return flights.map((flight) => {
-      const match = airports.find((a) => a.iata === flight.destination)
-      const coords: [number, number] | null = match ? [match.lat, match.lon] : null
+    const { from, to } = dates;
+    fetch(`/api/flights?origin=${origin}&from=${from}&to=${to}`)
+      .then(async (res) => {
+        // if Amadeus returned an error status, log and bail
+        if (!res.ok) {
+          const text = await res.text();
+          console.error("Flights API error:", res.status, text);
+          setFlights([]);                // clear out any old data
+          return;
+        }
+        // if there's nothing in the body, bail
+        const bodyText = await res.text();
+        if (!bodyText) {
+          console.warn("Flights API returned an empty body");
+          setFlights([]);
+          return;
+        }
+        // parse JSON, catch parse errors
+        try {
+          const data = JSON.parse(bodyText);
+          setFlights(Array.isArray(data.flights) ? data.flights : []);
+        } catch (err) {
+          console.error("Could not parse flights JSON:", err, bodyText);
+          setFlights([]);
+        }
+      })
+      .catch((err) => {
+        console.error("Network error fetching flights:", err);
+        setFlights([]);
+      });
+  }, [origin, dates]);
 
-      if (!coords) return null
+  // once raw flights arrive, run your existing enrichFlights logic
+  useEffect(() => {
+    if (flights.length === 0) return;
+    const enriched = flights
+      .map((f) => {
+        const match = airports.find((a) => a.iata === f.destination);
+        if (!match) return null;
+        const coords: [number, number] = [match.lat, match.lon];
+        const normalizedCity = match.city
+          .toLowerCase()
+          .replace(/[^a-z]/gi, "")
+          .trim();
+        const beerPrice = beerPrices[normalizedCity];
+        const flightPrice = parseFloat(f.price.total);
+        const hotelPrice = 90; // leave for now or swap in real hotel API
+        const totalPrice = flightPrice + hotelPrice + (beerPrice ?? 0);
+        return {
+          destination: f.destination,
+          price: f.price.total,
+          coords,
+          beerPrice,
+          totalPrice,
+          city: match.city,
+          country: match.country,
+        };
+      })
+      .filter(Boolean) as EnrichedFlight[];
 
-      const normalizedCity = match?.city?.toLowerCase().replace(/[^a-z]/gi, "").trim()
-      const beerPrice = normalizedCity ? beerPrices[normalizedCity] : undefined
-
-
-      const hotelPrice = 90
-      const flightPrice = parseFloat(flight.price?.total ?? "0")
-      const totalPrice = flightPrice + hotelPrice + (beerPrice ?? 0)
-
-      return {
-        destination: flight.destination,
-        price: flight.price?.total ?? "N/A",
-        coords,
-        beerPrice,
-        totalPrice,
-        city: match?.city,
-        country: match?.country,
-      } as EnrichedFlight
-    }).filter(Boolean) as EnrichedFlight[]
-  }
+    setEnrichedFlights(enriched);
+  }, [flights, airports, beerPrices]);
 
 
 
@@ -94,7 +130,7 @@ export default function ClientHome({
       setAirportError(true)
       return
     }
-  
+
     // Basic date validation
     if (!range.from || !range.to) {
       setDates(null)
@@ -102,25 +138,11 @@ export default function ClientHome({
       setShowResults(false)
       return
     }
-  
+
     // Clear error if validation passed
     setAirportError(false)
     setDates({ from: range.from, to: range.to })
   }
-  
-
-  useEffect(() => {
-    if (!dates || !origin) return
-
-    const timeout = setTimeout(() => {
-      const enriched = enrichFlights()
-      setEnrichedFlights(enriched)
-      setShowResults(true)
-      setAirportError(false)
-    }, 100)
-
-    return () => clearTimeout(timeout)
-  }, [dates, origin])
 
 
   return (
