@@ -9,6 +9,8 @@ import AirportInput from "./AirportInput";
 import DatePicker from "./DatePicker";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
+import useNavigationPending from "@/hooks/useNavigationPending";
+import LoadingOverlay from "@/components/LoadingOverlay";
 // Export types for use in app/page.tsx
 export type Airport = {
   iata: string;
@@ -52,6 +54,9 @@ export default function ClientHome({
   const isDark = theme === "dark";
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const { push, pending: navigating } = useNavigationPending();
+
+
 
   const handleApply = (range: { from: string; to: string }) => {
     if (!origin) {
@@ -63,11 +68,13 @@ export default function ClientHome({
       from: range.from,
       to: range.to,
     });
-
-    startTransition(() => {
-      router.push(`/?${params.toString()}`);
-    });
+    setLoading(true);
+    router.push(`/?${params.toString()}`);
   };
+
+  useEffect(() => {
+    setLoading(false);
+  }, [initialFlights]);
 
   return (
     <div className="min-h-screen transition-colors">
@@ -150,13 +157,13 @@ export default function ClientHome({
             transition={{ duration: 0.5, delay: 0.4 }}
             className="relative z-0 flex-grow h-[70vh] lg:h-[80vh] rounded-lg overflow-hidden shadow-lg border"
           >
-            <Map flightData={initialFlights} loading={isPending} />
+            <Map flightData={initialFlights} loading={loading} />
             {isPending && (
               <div className="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-black/50 z-10">
                 <div className="w-12 h-12 border-4 border-current border-t-transparent rounded-full animate-spin" />
               </div>
             )}
-
+            {loading && <LoadingOverlay />}
           </motion.div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { useTheme } from "@/components/theme/ThemeContext";
 import { Plane, Beer, Hotel, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
+import LoadingOverlay from "./LoadingOverlay";
 
 type EnrichedFlight = {
   destination: string;
@@ -150,7 +151,7 @@ function MapContent({ flights }: { flights: EnrichedFlight[] }) {
   return null;
 }
 
-export default function Map({ flightData, loading }: { flightData: EnrichedFlight[]; loading?: boolean; }) {
+export default function Map({ flightData, loading = false, }: { flightData: EnrichedFlight[]; loading?: boolean; }) {
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const mapRef = useRef<L.Map>(null);
@@ -203,11 +204,7 @@ export default function Map({ flightData, loading }: { flightData: EnrichedFligh
 
         <MapContent flights={flightData} />
       </MapContainer>
-      {loading && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/70 dark:bg-black/60">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-        </div>
-      )}
+      {loading && <LoadingOverlay />}
 
 
       {flightData.length === 0 && (
