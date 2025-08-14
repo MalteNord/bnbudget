@@ -3,14 +3,13 @@
 import { useTransition, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { Plane, Calendar, MapPin } from "lucide-react";
 import { useTheme } from "@/components/theme/ThemeContext";
-import AirportInput from "./AirportInput";
-import DatePicker from "./DatePicker";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
 import useNavigationPending from "@/hooks/useNavigationPending";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import SearchForm from "./SearchForm";
+
 // Export types for use in app/page.tsx
 export type Airport = {
   iata: string;
@@ -47,7 +46,7 @@ export default function ClientHome({
   initialOrigin: string | null;
   initialDates: { from: string; to: string } | null;
 }) {
-  const [origin, setOrigin] = useState<string | null>(initialOrigin);
+  const [flights, setFlights] = useState<EnrichedFlight[]>(initialFlights);
   const [showResults, setShowResults] = useState(initialFlights.length > 0);
   const [loading, setLoading] = useState(false);
   const { theme } = useTheme();
@@ -56,25 +55,22 @@ export default function ClientHome({
   const [isPending, startTransition] = useTransition();
   const { push, pending: navigating } = useNavigationPending();
 
+  const handleSearch = (newFlights: EnrichedFlight[]) => {
+    setFlights(newFlights);
+    setShowResults(newFlights.length > 0);
+    setLoading(false);
+  };
 
-
-  const handleApply = (range: { from: string; to: string }) => {
-    if (!origin) {
-      alert("Please select a departure airport.");
-      return;
-    }
-    const params = new URLSearchParams({
-      origin,
-      from: range.from,
-      to: range.to,
-    });
+  const handleSearchStart = () => {
     setLoading(true);
-    router.push(`/?${params.toString()}`);
   };
 
   useEffect(() => {
-    setLoading(false);
-  }, [initialFlights]);
+    // Reset loading when flights change
+    if (flights.length > 0) {
+      setLoading(false);
+    }
+  }, [flights]);
 
   return (
     <div className="min-h-screen transition-colors">
@@ -100,52 +96,21 @@ export default function ClientHome({
             transition={{ duration: 0.5, delay: 0.2 }}
             className="w-full lg:w-[380px] flex-shrink-0"
           >
-            <Card className={`${isDark ? "bg-zinc-800 border-zinc-700" : "bg-gray-100"} shadow-lg`}>
-              <CardContent className="p-6">
-                <div className="flex items-center gap-2 mb-6">
-                  <Plane className={`h-5 w-5 ${isDark ? "text-blue-400" : "text-blue-600"}`} />
-                  <h2 className={`text-xl font-semibold ${isDark ? "text-white" : "text-gray-800"}`}>
-                    Search Flights
-                  </h2>
-                </div>
+            <SearchForm
+              airports={airports}
+              onSearch={handleSearch}
+              onSearchStart={handleSearchStart}
+              initialOrigin={initialOrigin}
+            />
 
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                      <div className="flex items-center gap-2 mb-2">
-                        <MapPin className="h-4 w-4" />
-                        Departure Airport
-                      </div>
-                    </label>
-                    <AirportInput
-                      airports={airports}
-                      onAirportSelect={(iata) => setOrigin(iata || null)}
-                    />
-                  </div>
-
-                  <div className={`h-px w-full ${isDark ? "bg-zinc-700" : "bg-gray-200"}`} />
-
-                  <div className="space-y-2">
-                    <label className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-                      <div className="flex items-center gap-2 mb-2">
-                        <Calendar className="h-4 w-4" />
-                        Travel Dates
-                      </div>
-                    </label>
-                    <DatePicker onDateRangeApply={handleApply} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {showResults && initialFlights.length > 0 && (
+            {showResults && flights.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
                 className={`mt-4 p-4 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-gray-100 text-gray-800"} shadow-xl`}
               >
-                <p className="font-medium">Found {initialFlights.length} destinations</p>
+                <p className="font-medium">Found {flights.length} destinations</p>
                 <p className="text-sm mt-1 opacity-80">Explore the map to see prices and details</p>
               </motion.div>
             )}
@@ -157,13 +122,7 @@ export default function ClientHome({
             transition={{ duration: 0.5, delay: 0.4 }}
             className="relative z-0 flex-grow h-[70vh] lg:h-[80vh] rounded-lg overflow-hidden shadow-lg border"
           >
-            <Map flightData={initialFlights} loading={loading} />
-            {isPending && (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/70 dark:bg-black/50 z-10">
-                <div className="w-12 h-12 border-4 border-current border-t-transparent rounded-full animate-spin" />
-              </div>
-            )}
-            {loading && <LoadingOverlay />}
+            <Map flightData={flights} loading={loading || isPending} />
           </motion.div>
         </div>
       </div>

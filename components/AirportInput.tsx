@@ -21,11 +21,13 @@ export default function AirportInput({
   hasError,
   clearInput,
   airports,
+  initialValue,
 }: {
   onAirportSelect: (iataCode: string | null) => void
   hasError?: boolean
   clearInput?: boolean
   airports: Airport[]
+  initialValue?: string | null
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -61,6 +63,18 @@ export default function AirportInput({
       }
     }
   }, [searchParams, airports, onAirportSelect])
+
+  useEffect(() => {
+    if (initialValue && airports.length > 0 && !restoredFromUrl.current) {
+      const match = airports.find((a) => a.iata === initialValue.toUpperCase())
+      if (match) {
+        const display = `${match.iata} - ${match.city}`
+        setQuery(display)
+        onAirportSelect(match.iata)
+        restoredFromUrl.current = true
+      }
+    }
+  }, [initialValue, airports, onAirportSelect])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
