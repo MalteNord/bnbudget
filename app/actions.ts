@@ -24,13 +24,28 @@ export async function searchFlights(
     console.log("✈️  Fetching flights:", fu.toString());
     const flightRes = await fetch(fu.toString(), {
       headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(10000), // 10 second timeout
     });
     
+    // Handle API errors explicitly
+    if (!flightRes.ok) {
+      console.warn(`⚠️ Flight API error: ${flightRes.status} ${flightRes.statusText}`);
+      try {
+        const errorBody = await flightRes.json();
+        console.warn("⚠️ Error details:", errorBody);
+      } catch (e) {
+        console.warn("⚠️ Could not parse error response");
+      }
+      console.log("🔄 Returning empty flights array due to API error");
+      return [];
+    }
+
     const flightsBody = await flightRes.json();
     console.log("💾 raw flight response:", flightsBody);
     
-    if (!flightRes.ok || !Array.isArray(flightsBody.data)) {
-      console.warn("⚠️ unexpected flightsBody.data:", flightsBody.data);
+    if (!Array.isArray(flightsBody.data)) {
+      console.warn("⚠️ Flight API returned non-array data:", flightsBody);
+      console.log("🔄 Returning empty flights array due to invalid data format");
       return [];
     }
 
@@ -129,7 +144,18 @@ export async function searchFlights(
     console.log("✅ flights built, count =", flights.length);
     return flights;
   } catch (error) {
-    console.error("Error searching flights:", error);
+    if (error instanceof Error) {
+      if (error.name === 'AbortError' || error.message.includes('timeout')) {
+        console.warn("⏱️ Flight search timeout - API took too long to respond");
+      } else if (error.message.includes('fetch')) {
+        console.warn("🌐 Network error during flight search:", error.message);
+      } else {
+        console.error("❌ Unexpected error searching flights:", error.message);
+      }
+    } else {
+      console.error("❌ Unknown error searching flights:", error);
+    }
+    console.log("🔄 Returning empty flights array due to error");
     return [];
   }
 }

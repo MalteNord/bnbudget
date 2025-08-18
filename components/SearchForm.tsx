@@ -35,13 +35,21 @@ export default function SearchForm({ airports, onSearch, onSearchStart, initialO
         onSearchStart?.();
 
         startTransition(async () => {
-            const formData = new FormData();
-            formData.append("origin", origin);
-            formData.append("from", range.from);
-            formData.append("to", range.to);
+            try {
+                const formData = new FormData();
+                formData.append("origin", origin);
+                formData.append("from", range.from);
+                formData.append("to", range.to);
 
-            const flights = await searchFlightsAction(formData);
-            onSearch(flights);
+                console.log("🔍 Starting flight search for:", { origin, from: range.from, to: range.to });
+                const flights = await searchFlightsAction(formData);
+                console.log("✅ Search completed, found flights:", flights.length);
+                onSearch(flights);
+            } catch (error) {
+                console.error("❌ Search failed:", error);
+                // Even if search fails, call onSearch with empty array to complete the search state
+                onSearch([]);
+            }
         });
     };
 

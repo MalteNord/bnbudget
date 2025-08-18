@@ -151,7 +151,15 @@ function MapContent({ flights }: { flights: EnrichedFlight[] }) {
   return null;
 }
 
-export default function Map({ flightData, loading = false, }: { flightData: EnrichedFlight[]; loading?: boolean; }) {
+export default function Map({
+  flightData,
+  loading = false,
+  hasSearched = false,
+}: {
+  flightData: EnrichedFlight[];
+  loading?: boolean;
+  hasSearched?: boolean;
+}) {
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const mapRef = useRef<L.Map>(null);
@@ -212,13 +220,27 @@ export default function Map({ flightData, loading = false, }: { flightData: Enri
           className={`absolute inset-0 flex items-center justify-center ${isDark ? "bg-zinc-900/50" : "bg-gray-100/50"}`}
         >
           <div
-            className={`text-center p-6 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-white text-gray-800"} shadow-lg`}
+            className={`text-center p-6 rounded-lg ${isDark ? "bg-zinc-800 text-white" : "bg-white text-gray-800"} shadow-lg max-w-md mx-4`}
           >
             <Plane className={`h-12 w-12 mx-auto mb-4 ${isDark ? "text-blue-400" : "text-blue-600"}`} />
-            <h3 className="text-xl font-bold mb-2">No Flights Selected</h3>
-            <p className={`${isDark ? "text-gray-300" : "text-gray-600"}`}>
-              Select an airport and dates to see available flights
-            </p>
+            {hasSearched ? (
+              <>
+                <h3 className="text-xl font-bold mb-2">No Flights Found</h3>
+                <p className={`${isDark ? "text-gray-300" : "text-gray-600"} mb-3`}>
+                  No flights found from this airport for your selected dates.
+                </p>
+                <p className={`text-sm ${isDark ? "text-blue-400" : "text-blue-600"} font-medium`}>
+                  💡 Try searching from Madrid (MAD) instead - it's a popular hub with many destinations!
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="text-xl font-bold mb-2">No Flights Selected</h3>
+                <p className={`${isDark ? "text-gray-300" : "text-gray-600"}`}>
+                  Select an airport and dates to see available flights
+                </p>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import useNavigationPending from "@/hooks/useNavigationPending";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import SearchForm from "./SearchForm";
+import { Lightbulb, Plane } from "lucide-react";
 
 // Export types for use in app/page.tsx
 export type Airport = {
@@ -49,6 +50,7 @@ export default function ClientHome({
   const [flights, setFlights] = useState<EnrichedFlight[]>(initialFlights);
   const [showResults, setShowResults] = useState(initialFlights.length > 0);
   const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(initialFlights.length > 0);
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const router = useRouter();
@@ -58,11 +60,13 @@ export default function ClientHome({
   const handleSearch = (newFlights: EnrichedFlight[]) => {
     setFlights(newFlights);
     setShowResults(newFlights.length > 0);
+    setHasSearched(true);
     setLoading(false);
   };
 
   const handleSearchStart = () => {
     setLoading(true);
+    setHasSearched(true);
   };
 
   useEffect(() => {
@@ -114,6 +118,41 @@ export default function ClientHome({
                 <p className="text-sm mt-1 opacity-80">Explore the map to see prices and details</p>
               </motion.div>
             )}
+
+            {hasSearched && flights.length === 0 && !loading && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className={`mt-4 p-3 rounded-lg ${isDark ? "bg-red-900/20 border-red-500/30 text-red-100" : "bg-red-50 border-red-200 text-red-800"} border shadow-xl`}
+              >
+                <p className="font-medium flex justify-center items-center gap-2">
+                  <span className="text-lg"></span>
+                  <Plane className="h-4 w-4" />
+                  No Flights Found
+                </p>
+                <p className="text-sm mt-1 opacity-90">
+                  No flights found from this airport on your selected dates.
+                </p>
+                <div className="mt-3 text-center">
+                  <p className="text-sm font-medium flex items-center justify-center gap-1 mb-2">
+                    <Lightbulb className="h-4 w-4" />
+                    Try searching from
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2 text-xs">
+                    <span className="px-2 py-1 rounded-md bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 font-medium">
+                      Madrid (MAD)
+                    </span>
+                    <span className="px-2 py-1 rounded-md bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 font-medium">
+                      Barcelona (BCN)
+                    </span>
+                    <span className="px-2 py-1 rounded-md bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 font-medium">
+                      Amsterdam (AMS)
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            )}
           </motion.div>
 
           <motion.div
@@ -122,7 +161,7 @@ export default function ClientHome({
             transition={{ duration: 0.5, delay: 0.4 }}
             className="relative z-0 flex-grow h-[70vh] lg:h-[80vh] rounded-lg overflow-hidden shadow-lg border"
           >
-            <Map flightData={flights} loading={loading || isPending} />
+            <Map flightData={flights} loading={loading || isPending} hasSearched={hasSearched} />
           </motion.div>
         </div>
       </div>
