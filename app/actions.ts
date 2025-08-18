@@ -45,40 +45,70 @@ export async function searchFlights(
         const beerKey = ap.city.toLowerCase().replace(/[^a-z]/g, "").trim();
         const beerPrice = beerPrices[beerKey] ?? 0;
 
-        // hotel lookup
+        // hotel lookup with timeout protection
         let hotelPrice = 0;
         try {
-          const lu = new URL("https://api.amadeus.com/v1/reference-data/locations/hotels/by-city");
-          lu.searchParams.set("cityCode", dest);
-          const lr = await fetch(lu.toString(), {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          const ld = await lr.json();
-          console.log("🏨 hotel-list:", dest, ld.data?.length);
-          const first = Array.isArray(ld.data) ? ld.data[0] : null;
-          const hotelId = first?.hotelId || first?.hotelIds?.[0];
-          if (hotelId) {
-            const ou = new URL("https://api.amadeus.com/v3/shopping/hotel-offers");
-            ou.searchParams.set("hotelIds", hotelId);
-            ou.searchParams.set("checkInDate", from);
-            ou.searchParams.set("checkOutDate", to);
-            ou.searchParams.set("adults", "1");
-            ou.searchParams.set("bestRateOnly", "true");
-            ou.searchParams.set("sort", "PRICE");
-            console.log("🏩 hotel-offers:", hotelId);
-            const orr = await fetch(ou.toString(), {
+          // Add timeout to prevent hanging API calls
+          const hotelPromise = (async () => {
+            const lu = new URL("https://api.amadeus.com/v1/reference-data/locations/hotels/by-city");
+            lu.searchParams.set("cityCode", dest);
+            const lr = await fetch(lu.toString(), {
               headers: { Authorization: `Bearer ${token}` },
+              signal: AbortSignal.timeout(5000), // 5 second timeout
             });
-            const od = await orr.json();
-            if (orr.ok) {
-              const cheapest = od.data?.[0]?.offers?.[0]?.price?.total;
-              if (cheapest) hotelPrice = parseFloat(cheapest);
-            } else {
-              console.warn("🏩 offers error for", hotelId, od);
+            const ld = await lr.json();
+            console.log("🏨 hotel-list:", dest, ld.data?.length);
+            const first = Array.isArray(ld.data) ? ld.data[0] : null;
+            const hotelId = first?.hotelId || first?.hotelIds?.[0];
+            
+            if (hotelId) {
+              const ou = new URL("https://api.amadeus.com/v3/shopping/hotel-offers");
+              ou.searchParams.set("hotelIds", hotelId);
+              ou.searchParams.set("checkInDate", from);
+              ou.searchParams.set("checkOutDate", to);
+              ou.searchParams.set("adults", "1");
+              ou.searchParams.set("bestRateOnly", "true");
+              ou.searchParams.set("sort", "PRICE");
+              console.log("🏩 hotel-offers:", hotelId);
+              
+              const orr = await fetch(ou.toString(), {
+                headers: { Authorization: `Bearer ${token}` },
+                signal: AbortSignal.timeout(5000), // 5 second timeout
+              });
+              const od = await orr.json();
+              
+              if (orr.ok) {
+                const cheapest = od.data?.[0]?.offers?.[0]?.price?.total;
+                if (cheapest) return parseFloat(cheapest);
+              } else {
+                // Handle "no rooms available" as normal response, not error
+                const isNoRoomsError = od.errors?.some((err: any) => 
+                  err.code === 3664 || err.title?.includes('NO ROOMS AVAILABLE')
+                );
+                if (isNoRoomsError) {
+                  console.log("🏩 no rooms available for", hotelId, "- continuing without hotel price");
+                } else {
+                  console.warn("🏩 unexpected offers error for", hotelId, od);
+                }
+              }
             }
-          }
+            return 0;
+          })();
+          
+          // Use Promise.race with timeout to prevent hanging
+          const timeoutPromise = new Promise<number>((_, reject) => 
+            setTimeout(() => reject(new Error('Hotel lookup timeout')), 8000)
+          );
+          
+          hotelPrice = await Promise.race([hotelPromise, timeoutPromise]);
         } catch (err) {
-          console.error("🏩 hotel error for", dest, err);
+          // Don't log timeout errors as errors - they're expected in some cases
+          if (err instanceof Error && err.message.includes('timeout')) {
+            console.log("🏩 hotel lookup timeout for", dest, "- continuing without hotel price");
+          } else {
+            console.error("🏩 hotel error for", dest, err);
+          }
+          hotelPrice = 0; // Ensure we have a fallback value
         }
 
         return {

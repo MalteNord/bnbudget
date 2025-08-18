@@ -52,7 +52,7 @@ function PriceMarker({ flight }: { flight: EnrichedFlight }) {
         <div style="
           background-color: ${isDark ? "rgba(30, 41, 59, 0.85)" : "rgba(255, 255, 255, 0.9)"};
           color: ${isDark ? "white" : "black"};
-          border: 2px solid ${flight.totalPrice && flight.totalPrice < 300 ? "#10b981" : flight.totalPrice && flight.totalPrice < 500 ? "#f59e0b" : "#ef4444"};
+          border: 2px solid ${flight.totalPrice && flight.totalPrice < 500 ? "#10b981" : flight.totalPrice && flight.totalPrice < 700 ? "#f59e0b" : "#ef4444"};
           border-radius: 8px;
           padding: 4px 8px;
           font-weight: bold;
